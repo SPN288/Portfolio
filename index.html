@@ -1,348 +1,165 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portfolio</title>
+  <title>Satya Prakash Nirala — Developer Project Notebook</title>
+  <meta name="description" content="Portfolio of Satya Prakash Nirala — Full Stack Developer (Node.js, Angular, React, PostgreSQL, MongoDB), Assistant System Engineer at TCS, Bengaluru." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Caveat:wght@500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#FDFBF7',
+            paperWarm: '#F8F3E6',
+            ink: '#1E2530',
+            inkMuted: '#4B5563',
+            tabAbout: '#2A9D8F',
+            tabProjects: '#E9C46A',
+            tabSkills: '#E76F51',
+            tabTimeline: '#F4A261',
+            tabContact: '#457B9D',
+          },
+          fontFamily: {
+            hand: ['Caveat', 'cursive'],
+            sketch: ['"Architects Daughter"', 'cursive'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
   <link rel="stylesheet" href="style.css" />
-  <link rel="stylesheet" href="mediaqueries.css" />
 </head>
-
 <body>
-  <nav id="desktop-nav">
-    <div class="logo">Satya Prakash Nirala</div>
-    <div>
-      <ul class="nav-links">
-        <li><a href="#about">About</a></li>
-        <li><a href="#experience">Experience</a></li>
-        <li><a href="#projects">Projects</a></li>
-        <li><a href="#contact">Contact</a></li>
-      </ul>
-    </div>
-  </nav>
-  <nav id="dropdown-nav">
-    <div class="logo">Satya Prakash Nirala</div>
-    <div class="dropdown-menu">
-      <div class="dropdown-icon" onclick="toggleMenu()">
-        <span></span>
-        <span></span>
-        <span></span>
-      </div>
-      <div class="menu-links">
-        <li><a href="#about" onclick="toggleMenu()">About</a></li>
-        <li><a href="#experience" onclick="toggleMenu()">Experience</a></li>
-        <li><a href="#projects" onclick="toggleMenu()">Projects</a></li>
-        <li><a href="#contact" onclick="toggleMenu()">Contact</a></li>
-      </div>
-    </div>
-  </nav>
-  <section id="profile">
-    <div class="section_pic-container">
-      <img class="section_pic-container" src="./assets/profile-pic.jpg" alt="" srcset="" />
-    </div>
-    <div class="section_text">
-      <p class="section_text_p1">Hello I'm</p>
-      <h1 class="title">Satya Prakash Nirala</h1>
-      <p class="section_text_p2">A programmer and Developer</p>
-      <div class="btn-container">
-        <button class="btn btn-color-2" onclick="window.open('./assets/SPNirala.pdf')">
-           Resume
-        </button>
-        <a href="#contact">
-          <button class="btn btn-color-1" id="btc">
 
-            Contact
-          </button>
-        </a>
-      </div>
-      <div id="social-container">
-        <img src="./assets/linkedin.png" alt="My LinkedIn profile" class="icon"
-          onclick="location.href='https://www.linkedin.com/in/satya-prakash-nirala-6a30b2225'" />
-        <img src="./assets/github.png" alt="My Github profile" class="icon"
-          onclick="location.href='https://github.com/SPN288'" />
-      </div>
-    </div>
-  </section>
-  <section id="about">
-    <p class="section_text_p1">Get to know me!</p>
-    <h1 class="title">About Me</h1>
-    <div class="section-container">
+  <!-- Wooden Desk Prop: Sharpened Graphite Pencil -->
+  <svg class="desk-pencil" viewBox="0 0 260 16" fill="none" aria-hidden="true">
+    <rect x="0" y="2" width="18" height="12" rx="3" fill="#E07A5F"/>
+    <rect x="18" y="2" width="12" height="12" fill="#CBD5E1"/>
+    <line x1="22" y1="2" x2="22" y2="14" stroke="#64748B" stroke-width="1"/>
+    <line x1="26" y1="2" x2="26" y2="14" stroke="#64748B" stroke-width="1"/>
+    <rect x="30" y="2" width="194" height="12" fill="#E9C46A"/>
+    <rect x="30" y="6" width="194" height="4" fill="#F4D58D"/>
+    <polygon points="224,2 252,8 224,14" fill="#E6CCB2"/>
+    <polygon points="243,6 258,8 243,10" fill="#1E293B"/>
+  </svg>
 
-      <div class="about-detail-container">
-        <div class="about-containers">
-          <div class="detail-container">
-            <img src="./assets/experience.png" alt="Experience Icon" class="icon" />
-            <h3>Experience</h3>
-            <p>
-              Fresher <br />
-              Programmer <br>
-              MERN Developer
-            </p>
-          </div>
-          <div class="detail-container">
-            <img src="./assets/education.png" alt="Education Icon" class="icon" />
-            <h3>Education</h3>
-            <p>
-              B.Tech <br />
-              Bechelors Degree<br />
-              KIIT University
-            </p>
-          </div>
-        </div>
-        <div class="text-container">
-          <p>
-            Hi, I'm Satya Prakash Nirala, a Computer Science and Systems Engineering
-            undergraduate at Kalinga Institute of Industrial Technology,
-            Bhubaneswar. I am passionate about leveraging technology to solve
-            complex problems and build impactful solutions. My expertise lies
-            in Java Programming and MERN Stack Web development. I thrive on
-            learning new technologies and applying them to create scalable and
-            efficient systems. I am always eager to collaborate, explore new
-            challenges, and contribute to meaningful projects in the tech
-            space.
-          </p>
-        </div>
-      </div>
-    </div>
-    <img src="./assets/arrow.png" alt="Arrow Icon" class="icon arrow" onclick="location.href='./#experience'" />
-  </section>
-  <!-- cchange name from experience to skills -->
-  <section id="experience">
-    <p class="section_text_p1">Explore My</p>
-    <h1 class="title">Skills</h1>
-    <div class="experience-details-container">
-      <div class="about-containers">
+  <!-- MAIN SPIRAL NOTEBOOK CONTAINER -->
+  <div class="notebook-shell" id="notebook-shell">
 
-        <div class="detail-container">
-          <h2 class="experience-sub-title">
-            Programming Language and Frameworks
-          </h2>
-          <div class="article-container">
-            <article>
-              <img src="./assets/checkmark.png" alt="Experience Icon" class="icon" />
-              <div>
-                <h3>Java</h3>
-              </div>
-            </article>
-            <article>
-              <img src="./assets/checkmark.png" alt="Experience Icon" class="icon" />
-              <div>
-                <h3>Python</h3>
-              </div>
-            </article>
-            <article>
-              <img src="./assets/checkmark.png" alt="Experience Icon" class="icon" />
-              <div>
-                <h3>C/C++</h3>
-
-              </div>
-            </article>
-            <article>
-              <img src="./assets/checkmark.png" alt="Experience Icon" class="icon" />
-              <div>
-                <h3>SQL</h3>
-
-              </div>
-            </article>
-            <article>
-              <img src="./assets/checkmark.png" alt="Experience Icon" class="icon" />
-              <div>
-                <h3>React</h3>
-              </div>
-            </article>
-            <article>
-              <img src="./assets/checkmark.png" alt="Experience Icon" class="icon" />
-              <div>
-                <h3>Node</h3>
-              </div>
-            </article>
-            <article>
-              <img src="./assets/checkmark.png" alt="Experience Icon" class="icon" />
-              <div>
-                <h3>Express</h3>
-              </div>
-            </article>
-
-          </div>
-        </div>
-        <div class="detail-container">
-          <h2 class="experience-sub-title">Tools</h2>
-          <div class="article-container">
-            <article>
-              <img src="./assets/checkmark.png" alt="Experience Icon" class="icon" />
-              <div>
-                <h3>Github</h3>
-
-              </div>
-            </article>
-            <article>
-              <img src="./assets/checkmark.png" alt="Experience Icon" class="icon" />
-              <div>
-                <h3>VS Code</h3>
-
-              </div>
-            </article>
-
-            <article>
-              <img src="./assets/checkmark.png" alt="Experience Icon" class="icon" />
-              <div>
-                <h3>MongoDB</h3>
-              </div>
-            </article>
-            <article>
-              <img src="./assets/checkmark.png" alt="Experience Icon" class="icon" />
-              <div>
-                <h3>Android Studio</h3>
-              </div>
-            </article>
-          </div>
-        </div>
-      </div>
-    </div>
-    <img src="./assets/arrow.png" alt="Arrow Icon" class="icon arrow" onclick="location.href='./#projects'" />
-  </section>
-
-  <section id="projects">
-    <p class="section_text_p1">Browse My Recent</p>
-    <h1 class="title">Projects</h1>
-    <div class="project">
-
-      <div class="project-box">
-        <h3>Devtrace</h3> <br>
-        <img src="assets/devtrace.png" alt="commerce website here" id="dp">
-        <p class="prodecp"> Chrome DevTools extension to capture and inspect frontend XHR/Fetch API calls, including headers, payloads,
-status codes, response bodies and performance metrics.
-        </p>
-        <a href="https://github.com/SPN288/ArashAid_app"><button class="btn btn-color-2 project-btn">GitHub</button></a>
-      </div>
-
-      <div class="project-box">
-        <h3>Code to Live</h3> <br>
-        <img src="assets/codetolive.png" alt="commerce website here" id="dp">
-        <p class="prodecp">A coding platform with courses, coding problems, submissions and a LeetCode-style practice environment.
-        </p>
-        <a href="https://github.com/SPN288/codetolive"><button class="btn btn-color-2 project-btn">GitHub</button></a>
-      </div>
-
-      <div class="project-box">
-        <h3>Crash Aid</h3> <br>
-        <img src="assets/crashAid.png" alt="commerce website here" id="dp">
-        <p class="prodecp">A real-time accident detection Android app built in Android Studio using Java, leveraging
-          GPS, accelerometer,
-          and gyroscope data to notify users within 500m, with bed availability updates for emergencies.
-        </p>
-        <a href="https://github.com/SPN288/ArashAid_app"><button class="btn btn-color-2 project-btn">GitHub</button></a>
-      </div>
-      
-      <div class="project-box">
-        <h3>KIIT Store</h3> <br>
-        <img src="assets/kiitstore.png" alt="commerce website here" id="dp">
-        <p class="prodecp">A platform with role-based access control. Admins manage all users, Managers manage Users,
-          and Users can only browse and purchase. JWT authentication ensures secure, role-specific access to the
-          respective dashboards.
-        </p>
-        <a href="https://kiitstore.netlify.app/"><button class="btn btn-color-2 project-btn">Link</button></a>
-        <a href="https://github.com/SPN288/Admin_System"><button class="btn btn-color-2 project-btn">GitHub</button></a>
-      </div>
-      <div class="project-box">
-        <h3> ZELIOUS</h3> <br>
-        <img src="assets/zelious.png" alt="commerce website here" id="dp">
-        <p class="prodecp">The MERN stack-based food ordering app offers a seamless user experience for browsing
-          restaurants,
-          menus, and placing orders. MongoDB stores user and order data, while Express.js and Node.js power the backend
-          for efficient operations.
-        </p>
-        <a href="https://zelious.onrender.com/"><button class="btn btn-color-2 project-btn">Link</button></a>
-        <a href="https://github.com/SPN288/ZELIOUS"><button class="btn btn-color-2 project-btn">GitHub</button></a>
-      </div>
-      
-
-
-      <div class="project-box">
-        <h3>Book My Show clone</h3> <br>
-        <img src="assets/bmsc.png" alt="" id="dp">
-        <p class="prodecp">Made a Book My Show clone using React as fronted project
-          and implemented the basic UI and functionality. Integrated
-          TMDB API to fetch images.
-        </p>
-        <a href="https://bookmyshowclonespn.netlify.app/"><button class="btn btn-color-2 project-btn">Link</button></a>
-        <a href="https://github.com/SPN288/Book-My-Show-Clone"><button class="btn btn-color-2 project-btn">GitHub</button></a>
-
-      </div>
-      <div class="project-box">
-        <h3>Thoughtsheet</h3> <br>
-        <img src="assets/Thoughtsheet.png" alt="" id="dp">
-        <p class="prodecp">A simple website where user can Add their thoughts and
-          quotes to the websites collection. It takes input through a
-          form and then add it to the page.
-        </p>
-        <a href="https://spn288.github.io/Thoughtsheet/"><button class="btn btn-color-2 project-btn">Link</button></a>
-        <a href="https://github.com/SPN288/Thoughtsheet"><button class="btn btn-color-2 project-btn">GitHub</button></a>
-
-      </div>
-
-      <div class="project-box">
-        <h3>Secret Santa</h3> <br>
-        <img src="assets/santa.png" alt="commerce website here" id="dp">
-        <p class="prodecp">Created a Secret Santa form page using HTML,CSS and
-          JavaScript
-        </p>
-        <a href="https://spn288.github.io/elfster_clone/"><button class="btn btn-color-2 project-btn">Link</button></a>
-        <a href="https://github.com/SPN288/elfster_clone"><button class="btn btn-color-2 project-btn">GitHub</button></a>
-      </div>
-
-      <div class="project-box">
-        <h3>Book API </h3> <br>
-        <img src="assets/bkapi.png" alt="" id="dp">
-        <p class="prodecp">Made a Book database API as a backend project using Node
-          JS and Mongo DB as database.
-        </p>
-        <a href="https://github.com/SPN288/BookAPI.git"><button class="btn btn-color-2 project-btn">GitHub</button></a>
-
-      </div>
-
-    </div>
-
-    <img src="./assets/arrow.png" alt="Arrow Icon" class="icon arrow" onclick="location.href='./#contact'" />
-  </section>
-  <section id="contact">
-    <p class="section_text_p1">Get In Touch</p>
-    <h1 class="title">Contact Me</h1>
-    <div class="contact-info-upper-container">
-      <div class="contact-info-container">
-        <img src="./assets/email.png" alt="Email Icon" class="icon email-icon contact-icon" />
-        <p><a href="mailto:spnirala288@gmail.com">spnirala288@gmail.com</a></p>
-      </div>
-      <div class="contact-info-container">
-        <img src="./assets/linkedin.png" alt="Linkedin Icon" class="icon contact-icon" />
-        <p><a href="https://www.linkedin.com/in/satya-prakash-nirala-6a30b2225">LinkedIn</a></p>
-      </div>
-      <div class="contact-info-container">
-        <img src="./assets/git.png" alt="Linkedin Icon" class="icon contact-icon" />
-        <p><a href="https://github.com/SPN288">Github</a></p>
-      </div>
-      <div class="contact-info-container">
-        <img src="./assets/leetcode.jpeg" alt="Linkedin Icon" class="icon contact-icon" />
-        <p><a href="https://leetcode.com/u/spn288/">LeetCode</a></p>
-      </div>
-      
-    </div>
-  </section>
-  <footer>
-    <nav>
-      <div class="nav-links-container">
-        <ul class="nav-links">
-          <li><a href="#about">About</a></li>
-          <li><a href="#experience">Experience</a></li>
-          <li><a href="#projects">Projects</a></li>
-          <li><a href="contactform.html">Contact Form</a></li>
-        </ul>
-      </div>
+    <!-- Right-Edge Colored Divider Tabs (moves to a top bar on mobile) -->
+    <nav class="chapter-tabs" aria-label="Portfolio chapters">
+      <button class="chapter-tab active" data-chapter="0" style="background-color: #2A9D8F; color: #FFFFFF;">CH 01: ABOUT</button>
+      <button class="chapter-tab" data-chapter="1" style="background-color: #E9C46A;">CH 02: PROJECTS</button>
+      <button class="chapter-tab" data-chapter="2" style="background-color: #E76F51; color: #FFFFFF;">CH 03: SKILLS</button>
+      <button class="chapter-tab" data-chapter="3" style="background-color: #F4A261;">CH 04: EXPERIENCE</button>
+      <button class="chapter-tab" data-chapter="4" style="background-color: #457B9D; color: #FFFFFF;">CH 05: CONTACT</button>
     </nav>
-    <p>Copyright &#169; 2024 Satya Prakash Nirala. All Rights Reserved</p>
-  </footer>
+
+    <!-- Paper Stack & Ruled Sheet -->
+    <div class="paper-stack">
+
+      <!-- Metallic Spiral Coil Spine (rings generated in script.js) -->
+      <div class="spiral-spine" id="spiral-spine" aria-hidden="true"></div>
+
+      <!-- 3D Page Turn Animation Overlay -->
+      <div class="flip-leaf" id="flip-leaf" aria-hidden="true"></div>
+
+      <!-- Active Ruled Paper Page -->
+      <main class="ruled-page" id="ruled-page">
+        <div class="coffee-stain" aria-hidden="true"></div>
+
+        <!-- Paperclipped RESUME.PDF Card -->
+        <button onclick="openResumeModal()" title="Open my resume" class="group absolute top-4 right-6 sm:right-10 z-20 bg-[#F4EFE4] hover:bg-white border border-stone-300 px-3.5 py-2 rounded shadow-md flex items-center gap-2 transition-transform hover:-translate-y-0.5 cursor-pointer" style="transform: rotate(2deg);">
+          <svg class="w-5 h-7 -mt-5 -ml-1 text-slate-500 group-hover:text-slate-700 transition-colors" viewBox="0 0 24 36" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M8 10V26C8 29.3137 10.6863 32 14 32C17.3137 32 20 29.3137 20 26V8C20 4.68629 17.3137 2 14 2C10.6863 2 8 4.68629 8 8V23C8 24.6569 9.34315 26 11 26C12.6569 26 14 24.6569 14 23V10" stroke-linecap="round"/>
+          </svg>
+          <span class="font-sketch text-xs font-bold tracking-wider text-ink">RESUME.PDF</span>
+        </button>
+
+        <!-- Chapter content is injected here by script.js -->
+        <div id="chapter-container" class="relative z-10"></div>
+
+        <!-- Bottom Notebook Controls & Page Number -->
+        <footer class="relative z-20 mt-8 pt-4 border-t border-dashed border-stone-300 flex flex-wrap items-center justify-between gap-3 text-xs font-sketch text-inkMuted">
+          <div class="flex items-center gap-3">
+            <button id="sound-toggle" class="px-2.5 py-1 rounded border border-stone-300 bg-white/80 hover:bg-white text-ink font-semibold transition-colors cursor-pointer">[SOUND: ON ♫]</button>
+            <span class="hidden sm:inline text-stone-500">Tip: Press <kbd class="px-1.5 py-0.5 bg-stone-200 rounded text-ink">Space</kbd> or <kbd class="px-1.5 py-0.5 bg-stone-200 rounded text-ink">←/→</kbd> to flip pages</span>
+          </div>
+
+          <div class="flex items-center gap-4 pr-12">
+            <button id="prev-page-btn" class="hover:text-ink font-bold disabled:opacity-35 cursor-pointer">← PREV</button>
+            <span id="page-indicator" class="font-bold text-ink tracking-wider">PAGE 01 / 05</span>
+            <button id="next-page-btn" class="hover:text-ink font-bold disabled:opacity-35 cursor-pointer">NEXT →</button>
+          </div>
+        </footer>
+
+        <!-- Interactive Curled Bottom-Right Page Corner -->
+        <div id="page-curl" class="page-curl-trigger" title="Click to turn page" role="button" aria-label="Turn page">
+          <span class="absolute bottom-2 right-2 font-hand text-[11px] font-bold text-stone-600 pointer-events-none select-none">FLIP ↷</span>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <p class="site-copyright font-sketch">© <span id="copyright-year">2026</span> Satya Prakash Nirala. All rights reserved.</p>
+
+  <!-- PROJECT REPORT MODAL -->
+  <div id="lab-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-stone-950/65 backdrop-blur-xs" onclick="if (event.target === this) closeLabModal()">
+    <div class="relative w-full max-w-2xl bg-[#FDFBF7] border-2 border-stone-300 rounded-xl shadow-2xl overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="lab-modal-title">
+      <div class="bg-[#233142] text-white px-5 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#E9C46A]"></span>
+          <span id="lab-modal-tag" class="font-mono text-xs tracking-wider">PROJECT_REPORT // BUILD_01</span>
+        </div>
+        <button onclick="closeLabModal()" class="font-sketch text-xs bg-white/15 hover:bg-white/25 px-3 py-1 rounded cursor-pointer">CLOSE [✕]</button>
+      </div>
+      <div class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+        <div>
+          <h3 id="lab-modal-title" class="font-hand text-3xl font-bold text-ink"></h3>
+          <p id="lab-modal-subtitle" class="text-sm text-inkMuted mt-0.5"></p>
+        </div>
+
+        <div class="polaroid !p-2 !pb-2" style="transform: rotate(-0.6deg);">
+          <div id="lab-modal-visual" class="w-full h-56 sm:h-64 bg-stone-100 rounded-xs overflow-hidden"></div>
+        </div>
+
+        <div class="p-3.5 rounded-lg bg-[#F8F3E6] border border-stone-300">
+          <div class="font-sketch text-xs font-bold text-[#2A9D8F] mb-1.5">LAB NOTES</div>
+          <ul id="lab-modal-points" class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-ink leading-relaxed"></ul>
+        </div>
+
+        <div class="p-3.5 rounded-lg bg-[#F8F3E6] border border-stone-300">
+          <div class="font-sketch text-xs font-bold text-[#E76F51] mb-2">STACK & APPARATUS</div>
+          <div id="lab-modal-tags" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div id="lab-modal-links" class="flex flex-wrap gap-2 pt-1"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESUME MODAL -->
+  <div id="resume-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-stone-950/65 backdrop-blur-xs" onclick="if (event.target === this) closeResumeModal()">
+    <div class="relative w-full max-w-3xl bg-white border border-stone-300 rounded-xl shadow-2xl overflow-hidden flex flex-col" role="dialog" aria-modal="true" aria-label="Resume">
+      <div class="bg-stone-100 border-b border-stone-300 px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+        <span class="font-mono text-xs font-semibold text-ink">SPNIRALA_RESUME.PDF</span>
+        <div class="flex items-center gap-2">
+          <a href="assets/SPNirala.pdf" target="_blank" rel="noopener" class="font-mono text-xs bg-[#457B9D] text-white px-3 py-1 rounded hover:opacity-90">OPEN IN NEW TAB ↗</a>
+          <a href="assets/SPNirala.pdf" download class="font-mono text-xs bg-[#2A9D8F] text-white px-3 py-1 rounded hover:opacity-90">DOWNLOAD</a>
+          <button onclick="closeResumeModal()" class="font-mono text-xs bg-stone-200 hover:bg-stone-300 text-ink px-2.5 py-1 rounded cursor-pointer" aria-label="Close resume">✕</button>
+        </div>
+      </div>
+      <iframe id="resume-frame" title="Satya Prakash Nirala resume" class="w-full h-[75vh] bg-stone-200" src="about:blank"></iframe>
+    </div>
+  </div>
+
   <script src="script.js"></script>
 </body>
-
 </html>
