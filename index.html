@@ -55,11 +55,11 @@
 
     <!-- Right-Edge Colored Divider Tabs (moves to a top bar on mobile) -->
     <nav class="chapter-tabs" aria-label="Portfolio chapters">
-      <button class="chapter-tab active" data-chapter="0" style="background-color: #2A9D8F; color: #FFFFFF;">CH 01: ABOUT</button>
-      <button class="chapter-tab" data-chapter="1" style="background-color: #E9C46A;">CH 02: PROJECTS</button>
-      <button class="chapter-tab" data-chapter="2" style="background-color: #E76F51; color: #FFFFFF;">CH 03: SKILLS</button>
-      <button class="chapter-tab" data-chapter="3" style="background-color: #F4A261;">CH 04: EXPERIENCE</button>
-      <button class="chapter-tab" data-chapter="4" style="background-color: #457B9D; color: #FFFFFF;">CH 05: CONTACT</button>
+      <button class="chapter-tab active" data-chapter="0" style="background-color: #2A9D8F; color: #FFFFFF;"><span class="tab-ch">CH 01: </span>ABOUT</button>
+      <button class="chapter-tab" data-chapter="1" style="background-color: #E9C46A;"><span class="tab-ch">CH 02: </span>PROJECTS</button>
+      <button class="chapter-tab" data-chapter="2" style="background-color: #E76F51; color: #FFFFFF;"><span class="tab-ch">CH 03: </span>SKILLS</button>
+      <button class="chapter-tab" data-chapter="3" style="background-color: #F4A261;"><span class="tab-ch">CH 04: </span>EXPERIENCE</button>
+      <button class="chapter-tab" data-chapter="4" style="background-color: #457B9D; color: #FFFFFF;"><span class="tab-ch">CH 05: </span>CONTACT</button>
     </nav>
 
     <!-- Paper Stack & Ruled Sheet -->
@@ -68,7 +68,8 @@
       <!-- Metallic Spiral Coil Spine (rings generated in script.js) -->
       <div class="spiral-spine" id="spiral-spine" aria-hidden="true"></div>
 
-      <!-- 3D Page Turn Animation Overlay -->
+      <!-- 3D Page Turn Layers (filled with page snapshots by script.js while turning) -->
+      <div class="flip-base" id="flip-base" aria-hidden="true"></div>
       <div class="flip-leaf" id="flip-leaf" aria-hidden="true"></div>
 
       <!-- Active Ruled Paper Page -->
@@ -76,24 +77,24 @@
         <div class="coffee-stain" aria-hidden="true"></div>
 
         <!-- Paperclipped RESUME.PDF Card -->
-        <button onclick="openResumeModal()" title="Open my resume" class="group absolute top-4 right-6 sm:right-10 z-20 bg-[#F4EFE4] hover:bg-white border border-stone-300 px-3.5 py-2 rounded shadow-md flex items-center gap-2 transition-transform hover:-translate-y-0.5 cursor-pointer" style="transform: rotate(2deg);">
+        <button onclick="openResumeModal()" title="Open my resume" class="resume-clip group absolute top-4 right-6 sm:right-10 z-20 bg-[#F4EFE4] hover:bg-white border border-stone-300 px-3.5 py-2 rounded shadow-md flex items-center gap-2 transition-transform hover:-translate-y-0.5 cursor-pointer" style="transform: rotate(2deg);">
           <svg class="w-5 h-7 -mt-5 -ml-1 text-slate-500 group-hover:text-slate-700 transition-colors" viewBox="0 0 24 36" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
             <path d="M8 10V26C8 29.3137 10.6863 32 14 32C17.3137 32 20 29.3137 20 26V8C20 4.68629 17.3137 2 14 2C10.6863 2 8 4.68629 8 8V23C8 24.6569 9.34315 26 11 26C12.6569 26 14 24.6569 14 23V10" stroke-linecap="round"/>
           </svg>
           <span class="font-sketch text-xs font-bold tracking-wider text-ink">RESUME.PDF</span>
         </button>
 
-        <!-- Chapter content is injected here by script.js -->
-        <div id="chapter-container" class="relative z-10"></div>
+        <!-- Page content is injected here by script.js (chapters are split into pages that fit) -->
+        <div id="chapter-container" class="chapter-container relative z-10"></div>
 
         <!-- Bottom Notebook Controls & Page Number -->
-        <footer class="relative z-20 mt-8 pt-4 border-t border-dashed border-stone-300 flex flex-wrap items-center justify-between gap-3 text-xs font-sketch text-inkMuted">
+        <footer class="page-footer relative z-20 mt-3 pt-3 border-t border-dashed border-stone-300 flex flex-wrap items-center justify-between gap-3 text-xs font-sketch text-inkMuted">
           <div class="flex items-center gap-3">
             <button id="sound-toggle" class="px-2.5 py-1 rounded border border-stone-300 bg-white/80 hover:bg-white text-ink font-semibold transition-colors cursor-pointer">[SOUND: ON ♫]</button>
             <span class="hidden sm:inline text-stone-500">Tip: Press <kbd class="px-1.5 py-0.5 bg-stone-200 rounded text-ink">Space</kbd> or <kbd class="px-1.5 py-0.5 bg-stone-200 rounded text-ink">←/→</kbd> to flip pages</span>
           </div>
 
-          <div class="flex items-center gap-4 pr-12">
+          <div class="flex items-center gap-4 pr-16">
             <button id="prev-page-btn" class="hover:text-ink font-bold disabled:opacity-35 cursor-pointer">← PREV</button>
             <span id="page-indicator" class="font-bold text-ink tracking-wider">PAGE 01 / 05</span>
             <button id="next-page-btn" class="hover:text-ink font-bold disabled:opacity-35 cursor-pointer">NEXT →</button>

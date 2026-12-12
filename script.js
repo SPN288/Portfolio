@@ -126,42 +126,6 @@ const PROJECTS = [
     live: 'https://bookmyshowclonespn.netlify.app/',
     github: 'https://github.com/SPN288/Book-My-Show-Clone',
   },
-  {
-    id: 'thoughtsheet',
-    title: 'Thoughtsheet',
-    category: 'frontend',
-    kind: 'Web App',
-    img: 'assets/Thoughtsheet.png',
-    points: [
-      'A simple website where users can add their thoughts and quotes to the site’s collection.',
-      'Takes input through a form and then adds it to the page.',
-    ],
-    tags: ['HTML', 'CSS', 'JavaScript'],
-    live: 'https://spn288.github.io/Thoughtsheet/',
-    github: 'https://github.com/SPN288/Thoughtsheet',
-  },
-  {
-    id: 'santa',
-    title: 'Secret Santa',
-    category: 'frontend',
-    kind: 'Form Page',
-    img: 'assets/santa.png',
-    points: ['A Secret Santa form page created using HTML, CSS and JavaScript.'],
-    tags: ['HTML', 'CSS', 'JavaScript'],
-    live: 'https://spn288.github.io/elfster_clone/',
-    github: 'https://github.com/SPN288/elfster_clone',
-  },
-  {
-    id: 'bookapi',
-    title: 'Book API',
-    category: 'backend',
-    kind: 'REST API',
-    img: 'assets/bkapi.png',
-    points: ['A book database REST API built as a backend project using Node.js, with MongoDB as the database.'],
-    tags: ['Node.js', 'MongoDB', 'REST'],
-    live: null,
-    github: 'https://github.com/SPN288/BookAPI',
-  },
 ];
 
 const PROJECT_FILTERS = [
@@ -221,7 +185,7 @@ const EXPERIENCE = [
     note: 'EDUCATION',
     color: '#457B9D',
     textOnColor: 'text-white',
-    title: 'B.Sc. in Computer Science & System Engineering @ KIIT University',
+    title: 'B.Tech in Computer Science & System Engineering @ KIIT University',
     place: 'Bhubaneswar, Odisha',
     points: [],
   },
@@ -268,7 +232,7 @@ function playPaperFlipSound() {
   if (!soundEnabled) return;
   try {
     ensureAudio();
-    const duration = 0.28;
+    const duration = 0.5; // roughly the audible part of the page turn
     const bufferSize = Math.floor(audioCtx.sampleRate * duration);
     const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
     const data = buffer.getChannelData(0);
@@ -321,10 +285,16 @@ soundToggleBtn.addEventListener('click', () => {
 });
 
 // -------------------------------------------------------------------------
-// 3. CHAPTER TEMPLATES
+// 3. CHAPTERS
+// Every chapter is a header plus a list of blocks. The notebook has a fixed
+// page size; blocks are poured onto pages in order, and whatever doesn't fit
+// flows onto the next page (see section 4).
+//
+// A block is either { html } (kept whole) or a group:
+//   { title, titleClass, wrapClass, items: [html, ...] }
+// whose items can be split across pages (e.g. a grid of project polaroids).
 // -------------------------------------------------------------------------
-let currentChapter = 0;
-let isTurning = false;
+let projectFilter = 'all';
 
 const checkSvg = (color) => `
   <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -353,188 +323,238 @@ const graphArt = () => `
     <text x="10" y="14" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#94A3B8">MATCH (ip)-[*..3]-&gt;(asset)</text>
   </svg>`;
 
-function projectVisual(p, i) {
+function projectVisual(p) {
   if (!p.img) return graphArt();
   return `<img src="${p.img}" alt="${p.title} screenshot" loading="lazy" class="w-full h-full object-cover object-top"/>`;
 }
 
-function projectCard(p, i) {
+function projectCard(p) {
+  const i = PROJECTS.indexOf(p);
   const tilt = [-1.8, 1.4, -1, 1.8, -1.4, 1, -2, 1.6, -0.8, 1.2][i % 10];
   const tape = ['', 'bg-[#A8DADC]/75', 'bg-[#F4978E]/60'][i % 3];
   return `
-    <button type="button" onclick="openLabModal('${p.id}')" data-project-cat="${p.category}" data-featured="${p.featured ? 'yes' : 'no'}"
-      class="project-card polaroid cursor-pointer relative text-left w-full" style="transform: rotate(${tilt}deg);">
+    <button type="button" onclick="openLabModal('${p.id}')" data-project-cat="${p.category}"
+      class="project-card polaroid !pb-3 cursor-pointer relative text-left w-full" style="transform: rotate(${tilt}deg);">
       <div class="masking-tape w-20 h-5 mx-auto -mt-5 mb-2 ${tape}"></div>
-      <div class="bg-stone-100 rounded-xs border border-stone-200 h-36 overflow-hidden relative">
-        ${projectVisual(p, i)}
+      <div class="project-shot bg-stone-100 rounded-xs border border-stone-200 overflow-hidden relative">
+        ${projectVisual(p)}
         <span class="absolute bottom-1.5 right-2 font-mono text-[10px] text-slate-600 bg-white/85 px-1.5 rounded">FIG 2.${i + 1}</span>
       </div>
       <div class="mt-2 text-center">
-        <div class="font-hand text-2xl font-bold text-ink leading-tight">“${p.title}”</div>
-        <div class="text-[11px] text-inkMuted">${p.kind} • Click for report ↗</div>
-        ${p.featured ? `<div class="flex flex-wrap justify-center gap-1 mt-1.5">${p.tags.slice(0, 4).map(t => `<span class="font-mono text-[9.5px] px-1.5 py-0.5 rounded bg-[#F8F3E6] border border-stone-300 text-ink">${t}</span>`).join('')}</div>` : ''}
+        <div class="font-hand text-2xl font-bold text-ink leading-tight truncate">“${p.title}”</div>
+        <div class="text-[11px] text-inkMuted truncate" title="${p.kind}">${p.kind} • Click for report ↗</div>
+        ${p.featured ? `<div class="flex flex-wrap justify-center gap-1 mt-1.5 h-[22px] overflow-hidden">${p.tags.slice(0, 3).map(t => `<span class="whitespace-nowrap font-mono text-[9.5px] leading-4 px-1.5 py-0.5 rounded bg-[#F8F3E6] border border-stone-300 text-ink">${t}</span>`).join('')}</div>` : ''}
       </div>
     </button>`;
 }
 
-const chapters = [
+const BADGE = {
+  projects: 'bg-[#E9C46A]/60 border border-amber-400/50 text-ink',
+  skills: 'bg-[#E76F51]/25 border border-[#E76F51]/50 text-[#C84B31]',
+  experience: 'bg-[#F4A261]/45 border border-orange-400/60 text-ink',
+  contact: 'bg-[#457B9D]/25 border border-[#457B9D]/50 text-[#457B9D]',
+};
+
+// SUBPAGE marks where " · PAGE 2 OF 3" goes when a chapter spans pages. Pages are measured with
+// the widest label in place, so filling in the real (shorter or empty) label can never overflow a page.
+const SUBPAGE = '<span data-subpage> · PAGE 00 OF 00</span>';
+const badge = (label, cls) =>
+  `<span class="px-2.5 py-0.5 rounded font-sketch text-xs font-bold ${cls}">[${label}]${SUBPAGE}</span>`;
+
+// Title on the left, controls (filters) on the right when there is room, to save page height
+function chapterHeader(first, label, cls, title, extra = '') {
+  const heading = first
+    ? `<div>${badge(label, cls)}<h2 class="font-hand text-3xl sm:text-4xl font-bold text-ink mt-1 leading-none">${title}</h2></div>`
+    : `<div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">${badge(label, cls)}<span class="font-hand text-2xl font-bold text-inkMuted">${title} <span class="opacity-60">(continued)</span></span></div>`;
+  return `
+    <div class="pr-24 sm:pr-52 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+      ${heading}${extra}
+    </div>`;
+}
+
+// Social / resume badges, shown on the About front page and on the Contact page
+const SOCIAL_BADGES = [
+  { label: 'GitHub ↗', href: () => PROFILE.github, cls: 'bg-[#F8F3E6] hover:border-[#233142]' },
+  { label: 'LinkedIn ↗', href: () => PROFILE.linkedin, cls: 'bg-[#E0F2FE] hover:border-[#457B9D]' },
+  { label: 'LeetCode ↗', href: () => PROFILE.leetcode, cls: 'bg-[#FEF3C7] hover:border-amber-500' },
+  { label: 'Resume.pdf', onclick: 'openResumeModal()', cls: 'bg-[#FCE7F3] hover:border-rose-400' },
+];
+
+function socialBadges(sizeCls) {
+  return SOCIAL_BADGES.map(b => {
+    const cls = `${sizeCls} rounded border border-stone-300 ${b.cls} font-mono text-ink font-semibold text-center whitespace-nowrap transition-colors`;
+    return b.onclick
+      ? `<button onclick="${b.onclick}" class="${cls} cursor-pointer">${b.label}</button>`
+      : `<a href="${b.href()}" target="_blank" rel="noopener" class="${cls}">${b.label}</a>`;
+  }).join('');
+}
+
+function projectFilterBar(first = true) {
+  return `
+    <div class="${first ? 'flex' : 'hidden sm:flex'} flex-wrap items-center gap-1.5 font-sketch text-xs" role="group" aria-label="Filter projects">
+      ${PROJECT_FILTERS.map(f => `
+        <button onclick="filterProjects('${f.key}')" aria-pressed="${projectFilter === f.key}"
+          class="px-2.5 py-1 rounded border text-ink cursor-pointer transition-all ${f.cls}"
+          style="${projectFilter === f.key ? 'box-shadow: 0 0 0 2px #1E2530; font-weight: 700;' : ''}">${f.label}</button>`).join('')}
+    </div>`;
+}
+
+function skillsFilterBar(first = true) {
+  return `
+    <div class="${first ? 'flex' : 'hidden sm:flex'} flex-wrap gap-1.5 font-sketch text-xs" role="group" aria-label="Highlight a skill group">
+      <button onclick="filterSkills('all')" class="px-2.5 py-1 rounded bg-[#233142] text-white cursor-pointer">Show All</button>
+      ${SKILLS.map(s => `
+        <button onclick="filterSkills('${s.cat}')" class="px-2.5 py-1 rounded border text-ink cursor-pointer ${s.btn}">Highlight ${s.label.charAt(0) + s.label.slice(1).toLowerCase()}</button>`).join('')}
+    </div>`;
+}
+
+function matchesProjectFilter(p) {
+  if (projectFilter === 'all') return true;
+  if (projectFilter === 'featured') return !!p.featured;
+  return p.category === projectFilter;
+}
+
+const PROJECT_GRID = 'grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-x-3 sm:gap-x-6 gap-y-6 sm:gap-y-8 pt-4';
+const SECTION_TITLE = 'font-sketch text-xs font-bold underline decoration-4 underline-offset-4';
+
+const CHAPTERS = [
   // -----------------------------------------------------------------------
   // CHAPTER 01: ABOUT
   // -----------------------------------------------------------------------
-  () => `
-    <div class="chapter-view space-y-6">
-      <div class="flex flex-wrap items-center gap-3 pr-24">
-        <span class="font-hand text-lg text-[#2A9D8F] font-bold">★ Subject: Full-Stack Engineering · Backend & APIs</span>
-        <svg class="w-10 h-7 text-ink" viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+  {
+    // The front page also pins the social badges in the free space beside the subject line
+    header: (first) => `
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-2 pr-24 sm:pr-36">
+        <span class="font-hand text-lg text-[#2A9D8F] font-bold">★ Subject: Full-Stack Engineering · Backend & APIs${SUBPAGE}</span>
+        <svg class="hidden sm:block w-10 h-7 text-ink" viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
           <rect x="8" y="4" width="32" height="20" rx="2" class="ink-draw"/>
           <path d="M3 24H45L42 29H6L3 24Z" class="ink-draw"/>
           <path d="M15 12L19 15L15 18M23 18H29" stroke="#2A9D8F" stroke-linecap="round"/>
         </svg>
-      </div>
-
-      <div>
-        <p class="font-sketch text-sm text-inkMuted mb-1">Hello, I'm</p>
-        <h1 class="font-hand text-4xl sm:text-5xl font-bold text-ink leading-tight">
-          <span class="highlight-yellow">SATYA PRAKASH NIRALA</span>
-          <span class="font-sketch text-xl sm:text-2xl text-inkMuted block sm:inline sm:ml-2">// FULL STACK DEVELOPER</span>
-        </h1>
-        <svg class="w-64 h-3 mt-1 text-[#2A9D8F]" viewBox="0 0 260 12" fill="none" aria-hidden="true">
-          <path d="M2 8C65 2 180 11 258 4" stroke="currentColor" stroke-width="3" stroke-linecap="round" class="ink-draw"/>
-        </svg>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start pt-1">
-
-        <!-- Taped polaroid portrait -->
-        <div class="lg:col-span-5 flex flex-col items-center">
-          <div class="polaroid w-full max-w-[280px] relative" style="transform: rotate(-2.5deg);">
-            <div class="masking-tape w-24 h-6 mx-auto -mt-6 mb-2" style="transform: rotate(-2deg);"></div>
-            <div class="bg-[#E8F1F5] rounded-xs border border-stone-200 aspect-square overflow-hidden relative">
-              <img src="assets/profile-pic.jpg" alt="Portrait of Satya Prakash Nirala" class="w-full h-full object-cover"/>
-              <span class="absolute bottom-1.5 right-2 font-mono text-[10px] text-slate-600 bg-white/80 px-1.5 rounded">FIG 1.1</span>
-            </div>
-            <p class="font-hand text-center text-xl font-bold text-ink mt-2">"Backend-first, full-stack always"</p>
-          </div>
-        </div>
-
-        <!-- Bio, sticky note, ID card -->
-        <div class="lg:col-span-7 space-y-5">
-          <div class="bg-white/75 border border-stone-300 rounded-lg p-4 shadow-xs space-y-2.5">
-            <div class="font-sketch text-xs font-bold text-[#2A9D8F] uppercase tracking-wider">// Notebook Entry #001 — Introduction</div>
-            <p class="text-sm sm:text-[15px] text-ink leading-relaxed">
-              Hi, I'm <strong>Satya</strong>, a Full Stack Developer working as an
-              <span class="highlight-teal">Assistant System Engineer at TCS</span> in Bengaluru. I have professional experience with
-              <strong>React.js, Angular, Node.js, Express.js, PostgreSQL and MongoDB</strong>, focused on REST APIs, database integration and debugging applications across the stack.
-            </p>
-            <p class="text-sm text-inkMuted leading-relaxed">
-              Outside work I build hands-on projects with <strong class="text-ink">Redis, Docker, graph databases and agent-based workflows</strong>, like a graph-based Security Operations Center on FalkorDB and a Chrome DevTools extension for API debugging. I graduated in Computer Science & System Engineering from KIIT University in 2025.
-            </p>
-            <div class="flex flex-wrap gap-2 pt-1">
-              <button onclick="renderChapter(1, 'next')" class="px-3.5 py-1.5 rounded-lg bg-[#233142] hover:bg-[#2A9D8F] text-white font-sketch text-xs font-bold tracking-wider shadow transition-colors cursor-pointer">SEE MY PROJECTS →</button>
-              <button onclick="renderChapter(3, 'next')" class="px-3.5 py-1.5 rounded-lg bg-white border border-stone-400 hover:border-ink text-ink font-sketch text-xs font-bold tracking-wider transition-colors cursor-pointer">EXPERIENCE</button>
-              <button onclick="openResumeModal()" class="px-3.5 py-1.5 rounded-lg bg-white border border-stone-400 hover:border-ink text-ink font-sketch text-xs font-bold tracking-wider transition-colors cursor-pointer">READ RESUME</button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
-            <div onclick="this.classList.toggle('bg-[#FFE89E]')" class="sticky-note bg-[#FFF0B3] border border-amber-300/80 rounded-xs" style="transform: rotate(1.8deg);">
-              <div class="font-sketch text-xs font-bold text-amber-900 mb-1">📌 CURRENT MISSION:</div>
-              <p class="font-hand text-xl font-semibold text-ink leading-snug">
-                Building reliable backend services & APIs, and exploring graph databases & agent workflows.
-              </p>
-              <div class="text-[10px] font-mono text-amber-800 mt-2">[Click note to pin]</div>
-            </div>
-
-            <div class="border-2 border-dashed border-[#457B9D] rounded-lg p-3.5 bg-[#F0F7FA]/80 relative" style="transform: rotate(-1.2deg);">
-              <div class="flex items-center justify-between border-b border-[#457B9D]/30 pb-1.5 mb-2">
-                <span class="font-sketch text-xs font-bold text-[#457B9D]">DEV PASS</span>
-                <span class="font-mono text-[10px] bg-[#2A9D8F] text-white px-1.5 py-0.5 rounded">ON DUTY @ TCS</span>
+        ${first ? `
+        <div class="flex flex-wrap items-center gap-1.5 sm:ml-3">
+          <span class="font-sketch text-[11px] font-bold text-inkMuted mr-0.5" title="Pinned links">📌<span class="hidden 2xl:inline"> PINNED:</span></span>
+          ${socialBadges('px-2.5 py-1 text-[11px] shadow-xs')}
+        </div>` : ''}
+      </div>`,
+    // Name, then a row of photo | intro | notes. The row's three parts can move to
+    // the next page separately when the screen is too short for all of them.
+    blocks: () => [
+      { html: `
+        <div>
+          <h1 class="font-hand text-4xl xl:text-5xl font-bold text-ink leading-tight">
+            <span class="font-sketch text-base text-inkMuted align-middle mr-1">Hello, I'm</span>
+            <span class="highlight-yellow">SATYA PRAKASH NIRALA</span>
+            <span class="font-sketch text-xl sm:text-2xl text-inkMuted block sm:inline sm:ml-2">// FULL STACK DEVELOPER</span>
+          </h1>
+          <svg class="w-64 h-3 mt-1 text-[#2A9D8F]" viewBox="0 0 260 12" fill="none" aria-hidden="true">
+            <path d="M2 8C65 2 180 11 258 4" stroke="currentColor" stroke-width="3" stroke-linecap="round" class="ink-draw"/>
+          </svg>
+        </div>` },
+      {
+        wrapClass: 'grid grid-cols-1 lg:grid-cols-12 gap-6 xl:gap-8 items-start pt-1',
+        items: [
+          `<div class="lg:col-span-4 xl:col-span-3 2xl:col-span-3 flex flex-col items-center">
+            <div class="about-polaroid polaroid w-full relative" style="transform: rotate(-2.5deg);">
+              <div class="masking-tape w-24 h-6 mx-auto -mt-6 mb-2" style="transform: rotate(-2deg);"></div>
+              <div class="bg-[#E8F1F5] rounded-xs border border-stone-200 aspect-square overflow-hidden relative">
+                <img src="assets/profile-pic.jpg" alt="Portrait of Satya Prakash Nirala" class="w-full h-full object-cover"/>
+                <span class="absolute bottom-1.5 right-2 font-mono text-[10px] text-slate-600 bg-white/80 px-1.5 rounded">FIG 1.1</span>
               </div>
-              <ul class="font-mono text-[11px] space-y-1 text-ink">
-                <li><strong>ROLE:</strong> Asst. System Engineer</li>
-                <li><strong>BASE:</strong> Bengaluru, India</li>
-                <li><strong>STACK:</strong> Node · Angular · PostgreSQL</li>
-                <li><strong>ALMA MATER:</strong> KIIT '25</li>
-              </ul>
+              <p class="font-hand text-center text-xl font-bold text-ink mt-2">"Backend-first, full-stack always"</p>
             </div>
-          </div>
-        </div>
+          </div>`,
+          `<div class="lg:col-span-8 xl:col-span-9 2xl:col-span-5 bg-white/75 border border-stone-300 rounded-lg p-3 sm:p-4 shadow-xs space-y-2 sm:space-y-2.5">
+              <div class="font-sketch text-xs font-bold text-[#2A9D8F] uppercase tracking-wider">// Notebook Entry #001 — Introduction</div>
+              <p class="text-[13px] sm:text-sm 2xl:text-[15px] text-ink leading-normal sm:leading-relaxed">
+                Hi, I'm <strong>Satya</strong>, a Full Stack Developer working as an
+                <span class="highlight-teal">Assistant System Engineer at TCS</span> in Bengaluru. I have professional experience with
+                <strong>React.js, Angular, Node.js, Express.js, PostgreSQL and MongoDB</strong>, focused on REST APIs, database integration and debugging applications across the stack.
+              </p>
+              <p class="text-[13px] sm:text-sm text-inkMuted leading-normal sm:leading-relaxed">
+                Outside work I build hands-on projects with <strong class="text-ink">Redis, Docker, graph databases and agent-based workflows</strong>, like a graph-based Security Operations Center on FalkorDB and a Chrome DevTools extension for API debugging. I graduated in Computer Science & System Engineering from KIIT University in 2025.
+              </p>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button onclick="goToChapter(1)" class="px-3.5 py-1.5 rounded-lg bg-[#233142] hover:bg-[#2A9D8F] text-white font-sketch text-xs font-bold tracking-wider shadow transition-colors cursor-pointer">SEE MY PROJECTS →</button>
+                <button onclick="goToChapter(3)" class="px-3.5 py-1.5 rounded-lg bg-white border border-stone-400 hover:border-ink text-ink font-sketch text-xs font-bold tracking-wider transition-colors cursor-pointer">EXPERIENCE</button>
+                <button onclick="openResumeModal()" class="px-3.5 py-1.5 rounded-lg bg-white border border-stone-400 hover:border-ink text-ink font-sketch text-xs font-bold tracking-wider transition-colors cursor-pointer">READ RESUME</button>
+              </div>
+            </div>`,
+          `<div class="lg:col-span-12 2xl:col-span-4 grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-1 gap-5 items-center">
+              <div onclick="this.classList.toggle('bg-[#FFE89E]')" class="sticky-note bg-[#FFF0B3] border border-amber-300/80 rounded-xs" style="transform: rotate(1.8deg);">
+                <div class="font-sketch text-xs font-bold text-amber-900 mb-1">📌 CURRENT MISSION:</div>
+                <p class="font-hand text-xl font-semibold text-ink leading-snug">
+                  Building reliable backend services & APIs, and exploring graph databases & agent workflows.
+                </p>
+                <div class="text-[10px] font-mono text-amber-800 mt-2">[Click note to pin]</div>
+              </div>
 
-      </div>
-    </div>
-  `,
+              <div class="border-2 border-dashed border-[#457B9D] rounded-lg p-3.5 bg-[#F0F7FA]/80 relative" style="transform: rotate(-1.2deg);">
+                <div class="flex items-center justify-between border-b border-[#457B9D]/30 pb-1.5 mb-2">
+                  <span class="font-sketch text-xs font-bold text-[#457B9D]">DEV PASS</span>
+                  <span class="font-mono text-[10px] bg-[#2A9D8F] text-white px-1.5 py-0.5 rounded">ON DUTY @ TCS</span>
+                </div>
+                <ul class="font-mono text-[11px] space-y-1 text-ink">
+                  <li><strong>ROLE:</strong> Asst. System Engineer</li>
+                  <li><strong>BASE:</strong> Bengaluru, India</li>
+                  <li><strong>STACK:</strong> Node · Angular · PostgreSQL</li>
+                  <li><strong>ALMA MATER:</strong> KIIT '25</li>
+                </ul>
+              </div>
+          </div>`,
+        ],
+      },
+    ],
+  },
 
   // -----------------------------------------------------------------------
   // CHAPTER 02: PROJECTS
   // -----------------------------------------------------------------------
-  () => {
-    const featured = PROJECTS.filter(p => p.featured);
-    const earlier = PROJECTS.filter(p => !p.featured);
-    return `
-    <div class="chapter-view space-y-5">
-      <div class="flex flex-wrap items-end justify-between gap-3 pr-24">
-        <div>
-          <span class="px-2.5 py-0.5 bg-[#E9C46A]/60 border border-amber-400/50 rounded font-sketch text-xs font-bold text-ink">[CHAPTER 02: PROJECTS]</span>
-          <h2 class="font-hand text-3xl sm:text-4xl font-bold text-ink mt-1">Build Log & Project Polaroids</h2>
-        </div>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-1.5 font-sketch text-xs" role="group" aria-label="Filter projects">
-        ${PROJECT_FILTERS.map(f => `
-          <button onclick="filterProjects('${f.key}')" data-filter="${f.key}"
-            class="project-filter-btn px-2.5 py-1 rounded border text-ink cursor-pointer transition-all ${f.cls}">${f.label}</button>`).join('')}
-      </div>
-
-      <div class="font-sketch text-xs font-bold text-ink underline decoration-[#E9C46A] decoration-4 underline-offset-4 pt-1">★ FEATURED BUILDS</div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-8 pt-3">
-        ${featured.map((p) => projectCard(p, PROJECTS.indexOf(p))).join('')}
-      </div>
-
-      <div class="font-sketch text-xs font-bold text-inkMuted underline decoration-stone-300 decoration-4 underline-offset-4 pt-4">EARLIER BUILDS</div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-8 pt-3">
-        ${earlier.map((p) => projectCard(p, PROJECTS.indexOf(p))).join('')}
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center pt-2">
-        <div class="md:col-span-7 bg-[#FFF8DC] border border-amber-300 rounded-lg p-3.5">
-          <span class="font-hand text-xl font-bold text-ink">
-            ✎ Field note: from graph-based security tooling and DevTools extensions to full-stack coding platforms. Click any polaroid for the full report and links.
-          </span>
-        </div>
-        <div class="md:col-span-5">
-          <div class="sticky-note bg-[#F4978E] text-ink rounded-xs border border-rose-400/50" style="transform: rotate(-2deg);" onclick="window.open('${PROFILE.github}', '_blank', 'noopener')">
-            <div class="font-sketch text-xs font-bold underline mb-1">MORE ON GITHUB:</div>
-            <p class="font-hand text-xl font-bold">github.com/SPN288 ↗</p>
+  {
+    header: (first) => chapterHeader(first, 'CHAPTER 02: PROJECTS', BADGE.projects, 'Build Log & Project Polaroids', projectFilterBar(first)),
+    blocks: () => {
+      const visible = PROJECTS.filter(matchesProjectFilter);
+      const featured = visible.filter(p => p.featured);
+      const earlier = visible.filter(p => !p.featured);
+      const blocks = [];
+      if (featured.length) {
+        blocks.push({ title: '★ FEATURED BUILDS', titleClass: `${SECTION_TITLE} text-ink decoration-[#E9C46A]`, wrapClass: PROJECT_GRID, items: featured.map(projectCard) });
+      }
+      if (earlier.length) {
+        blocks.push({ title: 'EARLIER BUILDS', titleClass: `${SECTION_TITLE} text-inkMuted decoration-stone-300`, wrapClass: PROJECT_GRID, items: earlier.map(projectCard) });
+      }
+      // Optional: dropped when it doesn't fit under the last polaroids (see paginateChapter)
+      blocks.push({ optional: true, html: `
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center pt-2">
+          <div class="md:col-span-7 bg-[#FFF8DC] border border-amber-300 rounded-lg p-3.5">
+            <span class="font-hand text-xl font-bold text-ink">
+              ✎ Field note: from graph-based security tooling and DevTools extensions to full-stack coding platforms. Click any polaroid for the full report and links.
+            </span>
           </div>
-        </div>
-      </div>
-    </div>`;
+          <div class="md:col-span-5">
+            <div class="sticky-note bg-[#F4978E] text-ink rounded-xs border border-rose-400/50" style="transform: rotate(-2deg);" onclick="window.open('${PROFILE.github}', '_blank', 'noopener')">
+              <div class="font-sketch text-xs font-bold underline mb-1">MORE ON GITHUB:</div>
+              <p class="font-hand text-xl font-bold">github.com/SPN288 ↗</p>
+            </div>
+          </div>
+        </div>` });
+      return blocks;
+    },
   },
 
   // -----------------------------------------------------------------------
   // CHAPTER 03: SKILLS
   // -----------------------------------------------------------------------
-  () => `
-    <div class="chapter-view space-y-5">
-      <div class="flex flex-wrap items-center justify-between gap-3 pr-24">
-        <div>
-          <span class="px-2.5 py-0.5 bg-[#E76F51]/25 border border-[#E76F51]/50 rounded font-sketch text-xs font-bold text-[#C84B31]">[CHAPTER 03: SKILLS & STACK]</span>
-          <h2 class="font-hand text-3xl sm:text-4xl font-bold text-ink mt-1">Subject-Wise Technical Notes</h2>
-        </div>
-      </div>
-
-      <div class="flex flex-wrap gap-1.5 font-sketch text-xs" role="group" aria-label="Highlight a skill group">
-        <button onclick="filterSkills('all')" class="px-2.5 py-1 rounded bg-[#233142] text-white cursor-pointer">Show All</button>
-        ${SKILLS.map(s => `
-          <button onclick="filterSkills('${s.cat}')" class="px-2.5 py-1 rounded border text-ink cursor-pointer ${s.btn}">Highlight ${s.label.charAt(0) + s.label.slice(1).toLowerCase()}</button>`).join('')}
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 pt-1">
-        ${SKILLS.map((s, i) => `
+  {
+    header: (first) => chapterHeader(first, 'CHAPTER 03: SKILLS & STACK', BADGE.skills, 'Subject-Wise Technical Notes', skillsFilterBar(first)),
+    blocks: () => [{
+      wrapClass: 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-5 pt-1',
+      items: [
+        ...SKILLS.map((s, i) => `
           <div data-skill-cat="${s.cat}" class="skill-box bg-white/85 border-2 ${s.border} rounded-lg p-4 shadow-xs transition-all duration-300" style="transform: rotate(${[-0.6, 0.5, -0.4, 0.6, -0.5][i % 5]}deg);">
-            <div class="flex items-center justify-between border-b border-dashed border-stone-300 pb-2 mb-2">
+            <div class="flex items-center justify-between gap-2 border-b border-dashed border-stone-300 pb-2 mb-2">
               <span class="font-sketch text-xs font-bold" style="color: ${s.color}">SUBJECT ${String.fromCharCode(65 + i)} // ${s.label}</span>
-              <span class="font-mono text-[10px] text-inkMuted">${s.items.length} ITEMS</span>
+              <span class="font-mono text-[10px] text-inkMuted whitespace-nowrap">${s.items.length} ITEMS</span>
             </div>
             <ul>
               ${s.items.map(item => `
@@ -543,33 +563,31 @@ const chapters = [
                   <span class="font-hand text-2xl font-bold text-ink leading-none">${item}</span>
                 </li>`).join('')}
             </ul>
-          </div>`).join('')}
-
-        <div class="sticky-note bg-[#FFF8DC] border border-amber-300 rounded-xs self-start" style="transform: rotate(1.4deg);">
-          <div class="font-sketch text-xs font-bold text-amber-900 mb-1">✎ STUDY NOTE:</div>
-          <p class="font-hand text-xl font-bold text-ink leading-snug">
-            Backend depth (APIs, auth, SQL + NoSQL + graph) with a frontend range from Angular to React Native.
-          </p>
-          <a href="${PROFILE.leetcode}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="inline-block mt-2 font-mono text-[11px] bg-white px-2.5 py-1 rounded border border-stone-300 text-ink hover:border-ink">
-            PRACTICE LOG: LEETCODE ↗
-          </a>
-        </div>
-      </div>
-    </div>
-  `,
+          </div>`),
+        // Optional: dropped rather than given a page of its own
+        { optional: true, html: `
+          <div class="sticky-note bg-[#FFF8DC] border border-amber-300 rounded-xs self-start" style="transform: rotate(1.4deg);">
+            <div class="font-sketch text-xs font-bold text-amber-900 mb-1">✎ STUDY NOTE:</div>
+            <p class="font-hand text-xl font-bold text-ink leading-snug">
+              Backend depth (APIs, auth, SQL + NoSQL + graph) with a frontend range from Angular to React Native.
+            </p>
+            <a href="${PROFILE.leetcode}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="inline-block mt-2 font-mono text-[11px] bg-white px-2.5 py-1 rounded border border-stone-300 text-ink hover:border-ink">
+              PRACTICE LOG: LEETCODE ↗
+            </a>
+          </div>` },
+      ],
+    }],
+  },
 
   // -----------------------------------------------------------------------
   // CHAPTER 04: EXPERIENCE & EDUCATION
   // -----------------------------------------------------------------------
-  () => `
-    <div class="chapter-view space-y-5">
-      <div class="pr-24">
-        <span class="px-2.5 py-0.5 bg-[#F4A261]/45 border border-orange-400/60 rounded font-sketch text-xs font-bold text-ink">[CHAPTER 04: EXPERIENCE & LOGBOOK]</span>
-        <h2 class="font-hand text-3xl sm:text-4xl font-bold text-ink mt-1">Work, Education & Certifications</h2>
-      </div>
-
-      <div class="relative pl-7 border-l-2 border-dashed border-[#E76F51] space-y-4 ml-2">
-        ${EXPERIENCE.map(e => `
+  {
+    header: (first) => chapterHeader(first, 'CHAPTER 04: EXPERIENCE & LOGBOOK', BADGE.experience, 'Work, Education & Certifications'),
+    blocks: () => [
+      {
+        wrapClass: 'relative pl-7 border-l-2 border-dashed border-[#E76F51] space-y-4 ml-2',
+        items: EXPERIENCE.map(e => `
           <div class="bg-white/85 border border-stone-300 rounded-lg p-4 shadow-xs relative">
             <span class="w-4 h-4 rounded-full border-2 border-white shadow absolute -left-[37px] top-5" style="background-color: ${e.color}"></span>
             <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
@@ -579,44 +597,41 @@ const chapters = [
             <h3 class="font-hand text-2xl font-bold text-ink leading-tight">${e.title}</h3>
             <div class="font-sketch text-xs text-inkMuted">📍 ${e.place}</div>
             ${e.points.length ? `
-              <ul class="list-disc pl-5 mt-2 space-y-1 text-xs sm:text-sm text-inkMuted leading-relaxed">
+              <ul class="list-disc pl-5 mt-2 space-y-1 text-xs sm:text-sm text-inkMuted leading-normal sm:leading-relaxed">
                 ${e.points.map(pt => `<li>${pt}</li>`).join('')}
               </ul>` : ''}
-          </div>`).join('')}
-      </div>
-
-      <div class="pt-2">
-        <div class="font-sketch text-xs font-bold text-ink mb-3">📎 PINNED CERTIFICATIONS:</div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          ${CERTIFICATIONS.map(c => `
-            <div class="sticky-note rounded-xs border border-stone-300/70 !cursor-default" style="background-color: ${c.bg}; transform: rotate(${c.tilt}deg);">
-              <p class="font-hand text-xl font-bold text-ink leading-snug">${c.name}</p>
-              <div class="font-mono text-[10px] text-inkMuted mt-1.5">${c.by}</div>
-            </div>`).join('')}
-        </div>
-      </div>
-    </div>
-  `,
+          </div>`),
+      },
+      {
+        title: '📎 PINNED CERTIFICATIONS:',
+        titleClass: 'font-sketch text-xs font-bold text-ink',
+        wrapClass: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-3',
+        items: CERTIFICATIONS.map(c => `
+          <div class="sticky-note rounded-xs border border-stone-300/70 !cursor-default" style="background-color: ${c.bg}; transform: rotate(${c.tilt}deg);">
+            <p class="font-hand text-xl font-bold text-ink leading-snug">${c.name}</p>
+            <div class="font-mono text-[10px] text-inkMuted mt-1.5">${c.by}</div>
+          </div>`),
+      },
+    ],
+  },
 
   // -----------------------------------------------------------------------
   // CHAPTER 05: CONTACT
   // -----------------------------------------------------------------------
-  () => `
-    <div class="chapter-view space-y-5">
-      <div class="pr-24">
-        <span class="px-2.5 py-0.5 bg-[#457B9D]/25 border border-[#457B9D]/50 rounded font-sketch text-xs font-bold text-[#457B9D]">[CHAPTER 05: CONTACT]</span>
-        <h2 class="font-hand text-3xl sm:text-4xl font-bold text-ink mt-1">Tear-Out Note & Dispatch Sheet</h2>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-        <div class="lg:col-span-7 bg-[#FFFDF7] border-2 border-dashed border-stone-400 rounded-lg p-5 shadow-sm relative">
+  {
+    header: (first) => chapterHeader(first, 'CHAPTER 05: CONTACT', BADGE.contact, 'Tear-Out Note & Dispatch Sheet'),
+    // Memo form | contact cards: side by side when there is room, otherwise on separate pages
+    blocks: () => [{
+      wrapClass: 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start',
+      items: [
+        `
+        <div class="lg:col-span-7 xl:col-span-8 bg-[#FFFDF7] border-2 border-dashed border-stone-400 rounded-lg p-5 shadow-sm relative">
           <div class="flex items-center justify-between border-b border-stone-300 pb-2 mb-3">
             <span class="font-sketch text-xs font-bold text-ink">✂ TEAR-OUT DISPATCH MEMO</span>
             <span class="font-mono text-[11px] text-[#2A9D8F]">INBOX: OPEN</span>
           </div>
 
-          <form id="contact-memo-form" class="space-y-3 text-xs">
+          <form id="contact-memo-form" class="space-y-2 sm:space-y-3 text-xs">
             <input type="checkbox" name="botcheck" class="hidden" style="display:none" tabindex="-1" autocomplete="off">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
@@ -631,7 +646,7 @@ const chapters = [
 
             <div>
               <label for="memo-message" class="font-sketch font-bold text-ink block mb-1">MESSAGE / PROJECT NOTE:</label>
-              <textarea id="memo-message" name="message" rows="4" required placeholder="Write a quick note about a role, a collaboration, or just say hello..." class="w-full px-3 py-2 rounded bg-white border border-stone-300 focus:border-[#457B9D] outline-none font-sans resize-none"></textarea>
+              <textarea id="memo-message" name="message" rows="4" required placeholder="Write a quick note about a role, a collaboration, or just say hello..." class="w-full h-16 sm:h-auto px-3 py-2 rounded bg-white border border-stone-300 focus:border-[#457B9D] outline-none font-sans resize-none"></textarea>
             </div>
 
             <div class="pt-1 flex flex-wrap items-center justify-between gap-3">
@@ -645,9 +660,9 @@ const chapters = [
           <div id="ink-stamp-badge" class="hidden absolute bottom-4 right-5 border-4 border-[#E76F51] text-[#E76F51] px-3 py-1 rounded font-sketch font-bold text-sm tracking-widest uppercase pointer-events-none select-none bg-[#FFFDF7]/70">
             RECEIVED // DISPATCHED
           </div>
-        </div>
-
-        <div class="lg:col-span-5 space-y-4">
+        </div>`,
+        `
+        <div class="lg:col-span-5 xl:col-span-4 space-y-4">
           <div class="sticky-note bg-[#D8F3DC] border border-emerald-300 rounded-xs" style="transform: rotate(1.5deg);">
             <div class="font-sketch text-xs font-bold text-emerald-900 mb-1">📬 DIRECT MAILBOX:</div>
             <a href="mailto:${PROFILE.email}" class="font-mono text-xs font-bold text-ink break-all hover:underline">${PROFILE.email}</a>
@@ -661,94 +676,304 @@ const chapters = [
 
           <div class="bg-white/85 border border-stone-300 rounded-lg p-4 space-y-2.5">
             <div class="font-sketch text-xs font-bold text-inkMuted">PINNED SOCIAL BADGES:</div>
-            <div class="grid grid-cols-2 gap-2 font-mono text-xs">
-              <a href="${PROFILE.github}" target="_blank" rel="noopener" class="p-2.5 rounded border border-stone-300 bg-[#F8F3E6] hover:border-[#233142] text-ink font-semibold text-center transition-colors">GitHub ↗</a>
-              <a href="${PROFILE.linkedin}" target="_blank" rel="noopener" class="p-2.5 rounded border border-stone-300 bg-[#E0F2FE] hover:border-[#457B9D] text-ink font-semibold text-center transition-colors">LinkedIn ↗</a>
-              <a href="${PROFILE.leetcode}" target="_blank" rel="noopener" class="p-2.5 rounded border border-stone-300 bg-[#FEF3C7] hover:border-amber-500 text-ink font-semibold text-center transition-colors">LeetCode ↗</a>
-              <button onclick="openResumeModal()" class="p-2.5 rounded border border-stone-300 bg-[#FCE7F3] hover:border-rose-400 text-ink font-semibold text-center transition-colors cursor-pointer">Resume.pdf</button>
+            <div class="grid grid-cols-2 gap-2">
+              ${socialBadges('p-2.5 text-xs')}
             </div>
           </div>
-        </div>
-
-      </div>
-    </div>
-  `,
+        </div>`,
+      ],
+    }],
+  },
 ];
 
 // -------------------------------------------------------------------------
-// 4. PAGE-TURN ENGINE & NAVIGATION
+// 4. PAGINATION: pour chapter blocks into fixed-size notebook pages
 // -------------------------------------------------------------------------
 const chapterContainer = document.getElementById('chapter-container');
 const flipLeaf = document.getElementById('flip-leaf');
+const flipBase = document.getElementById('flip-base');
+const paperStack = document.querySelector('.paper-stack');
+const ruledPage = document.getElementById('ruled-page');
 const pageIndicator = document.getElementById('page-indicator');
 const prevBtn = document.getElementById('prev-page-btn');
 const nextBtn = document.getElementById('next-page-btn');
 const tabButtons = document.querySelectorAll('.chapter-tab');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-function renderChapter(index, direction = 'none') {
-  if (index < 0 || index >= chapters.length || isTurning) return;
+let pages = [];        // [{ chapter, sub, count, html }]
+let currentPage = 0;
+let isTurning = false;
 
-  if (direction !== 'none') {
-    isTurning = true;
-    playPaperFlipSound();
-    flipLeaf.classList.remove('turning-next', 'turning-prev');
-    void flipLeaf.offsetWidth; // force reflow so the animation restarts
-    flipLeaf.classList.add(direction === 'next' ? 'turning-next' : 'turning-prev');
+// An invisible copy of the page, same size as the real one, used to test what fits
+const measurePage = (() => {
+  const m = ruledPage.cloneNode(true);
+  m.removeAttribute('id');
+  m.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+  m.classList.add('measure-page');
+  m.setAttribute('aria-hidden', 'true');
+  m.inert = true;
+  paperStack.append(m);
+  return m;
+})();
+const measureBox = measurePage.querySelector('.chapter-container');
 
-    setTimeout(() => applyChapterDOM(index), 230);
-    setTimeout(() => {
-      flipLeaf.classList.remove('turning-next', 'turning-prev');
-      isTurning = false;
-    }, 620);
+function toElement(html) {
+  const t = document.createElement('template');
+  t.innerHTML = html.trim();
+  return t.content.firstElementChild;
+}
+
+// Does the page's content run past the bottom of the content area?
+// (Compares layout boxes rather than scrollHeight, which isn't reliable on a hidden,
+// overflow-clipped element while its entrance animation is running.)
+function overflowing() {
+  const flow = measureBox.firstElementChild;
+  if (!flow) return false;
+  const area = measureBox.getBoundingClientRect();
+  const padBottom = parseFloat(getComputedStyle(measureBox).paddingBottom) || 0;
+  return flow.getBoundingClientRect().bottom > area.bottom - padBottom + 1;
+}
+const sizeKey = () => `${measureBox.clientWidth}x${measureBox.clientHeight}`;
+let lastSize = '';
+
+// Wrapper around each page's content
+const PAGE_FLOW_CLASS = 'chapter-view space-y-5';
+
+// A group item is an HTML string, or { html, optional } for one that's dropped
+// instead of starting a new page when it doesn't fit
+const itemHtml = item => (typeof item === 'string' ? item : item.html);
+
+function paginateChapter(chapterIndex) {
+  const chapter = CHAPTERS[chapterIndex];
+  const out = [];
+  let flow;
+  let placed;
+
+  const startPage = () => {
+    measureBox.innerHTML = '';
+    flow = toElement(`<div class="${PAGE_FLOW_CLASS}">${chapter.header(out.length === 0)}</div>`);
+    measureBox.append(flow);
+    placed = 0;
+  };
+  const commitPage = () => out.push(measureBox.innerHTML);
+
+  startPage();
+  for (const block of chapter.blocks()) {
+    if (!block.items) {
+      const el = toElement(block.html);
+      flow.append(el);
+      if (overflowing() && placed > 0) {
+        el.remove();
+        // A closing note is only worth showing on a page that has room for it:
+        // never start an otherwise empty page just for it
+        if (block.optional) continue;
+        commitPage();
+        startPage();
+        flow.append(el);
+      }
+      placed++;
+      continue;
+    }
+
+    let grid;
+    let placedInGroup = 0;
+    const openGroup = () => {
+      const more = placedInGroup > 0 ? ' <span class="opacity-60">(cont.)</span>' : '';
+      const title = block.title ? `<div class="${block.titleClass}">${block.title}${more}</div>` : '';
+      const group = toElement(`<section>${title}<div class="${block.wrapClass}"></div></section>`);
+      flow.append(group);
+      grid = group.lastElementChild;
+    };
+
+    openGroup();
+    for (const item of block.items) {
+      const el = toElement(itemHtml(item));
+      grid.append(el);
+      if (overflowing() && placed > 0) {
+        el.remove();
+        if (item.optional) continue;
+        if (!grid.children.length) grid.parentElement.remove();
+        commitPage();
+        startPage();
+        openGroup();
+        grid.append(el);
+      }
+      placed++;
+      placedInGroup++;
+    }
+    // A skipped optional item can leave a group title with nothing under it
+    if (!grid.children.length) grid.parentElement.remove();
+  }
+  commitPage();
+  measureBox.innerHTML = '';
+
+  return out.map((html, i) =>
+    // (the browser writes the attribute back as data-subpage="", hence the regex)
+    html.replace(/<span data-subpage(?:="")?> · PAGE 00 OF 00<\/span>/g, out.length > 1 ? ` · PAGE ${i + 1} OF ${out.length}` : ''));
+}
+
+function paginateAll() {
+  pages = [];
+  CHAPTERS.forEach((_, c) => {
+    const list = paginateChapter(c);
+    list.forEach((html, sub) => pages.push({ chapter: c, sub, count: list.length, html }));
+  });
+  lastSize = sizeKey();
+}
+
+// The Tailwind CDN generates CSS for classes when they first appear in the DOM.
+// Show every chapter's markup once (invisibly) so measurements use final styles.
+async function warmUpStyles() {
+  const fonts = ['700 16px Caveat', '400 16px "Architects Daughter"', '400 16px "Plus Jakarta Sans"',
+    '700 16px "Plus Jakarta Sans"', '400 12px "JetBrains Mono"', '700 12px "JetBrains Mono"'];
+  await Promise.all(fonts.map(f => document.fonts.load(f).catch(() => {})));
+
+  // Wrapped in the same page wrapper pagination uses, so its classes are generated too
+  measureBox.innerHTML = `<div class="${PAGE_FLOW_CLASS}">` + CHAPTERS.map(ch =>
+    ch.header(true) + ch.header(false) +
+    ch.blocks().map(b => b.items
+      ? `<section><div class="${b.titleClass || ''}">${b.title || ''}<span class="opacity-60"></span></div><div class="${b.wrapClass}">${b.items.map(itemHtml).join('')}</div></section>`
+      : b.html).join('')
+  ).join('') + '</div>';
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  // Laying out the warm-up markup requests every font weight it uses; wait for all of them,
+  // since a fallback font has different line heights and would throw the measurements off
+  await document.fonts.ready;
+  await new Promise(r => setTimeout(r, 60));
+  measureBox.innerHTML = '';
+}
+
+// A font that arrives late changes text heights: re-flow the pages when that happens
+document.fonts.addEventListener('loadingdone', () => {
+  if (!pages.length) return;
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => handleResize(true), 200);
+});
+
+// -------------------------------------------------------------------------
+// 5. PAGE-TURN ENGINE & NAVIGATION
+// -------------------------------------------------------------------------
+// Page-turn length. The CSS animation reads it from --turn-ms, so change it only here.
+const TURN_MS = 1100;
+document.documentElement.style.setProperty('--turn-ms', `${TURN_MS}ms`);
+
+// Frozen copy of the page as it looks right now (ids stripped so lookups still hit the live page)
+function snapshotPage() {
+  const clone = ruledPage.cloneNode(true);
+  clone.removeAttribute('id');
+  clone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+  clone.inert = true;
+  return clone;
+}
+
+function buildLeaf(frontPage) {
+  const front = document.createElement('div');
+  front.className = 'flip-face flip-face--front';
+  front.append(frontPage);
+  front.insertAdjacentHTML('beforeend', '<div class="flip-shade"></div>');
+
+  const back = document.createElement('div');
+  back.className = 'flip-face flip-face--back';
+  back.innerHTML = '<div class="flip-shade"></div>';
+
+  flipLeaf.replaceChildren(front, back);
+}
+
+function goToPage(index, direction = 'none') {
+  if (!pages.length || index < 0 || index >= pages.length || isTurning) return;
+
+  if (direction === 'none' || reducedMotion.matches) {
+    applyPage(index);
+    return;
+  }
+
+  isTurning = true;
+  playPaperFlipSound();
+  const oldPage = snapshotPage();
+  applyPage(index);
+
+  if (direction === 'next') {
+    // The current page lifts off and turns away, revealing the new one underneath
+    buildLeaf(oldPage);
   } else {
-    applyChapterDOM(index);
+    // The previous page swings back in and lands on top of the current one
+    flipBase.replaceChildren(oldPage);
+    flipBase.classList.add('is-active');
+    buildLeaf(snapshotPage());
+  }
+
+  flipLeaf.className = 'flip-leaf';
+  void flipLeaf.offsetWidth; // restart the animation
+  flipLeaf.classList.add('is-active', direction === 'next' ? 'turning-next' : 'turning-prev');
+
+  setTimeout(finishTurn, TURN_MS);
+}
+
+function finishTurn() {
+  flipLeaf.className = 'flip-leaf';
+  flipLeaf.replaceChildren();
+  flipBase.classList.remove('is-active');
+  flipBase.replaceChildren();
+  isTurning = false;
+  if (resizePending) {
+    resizePending = false;
+    handleResize(true);
   }
 }
 
-function applyChapterDOM(index) {
-  currentChapter = index;
-  chapterContainer.innerHTML = chapters[index]();
+function applyPage(index) {
+  currentPage = index;
+  const page = pages[index];
+  chapterContainer.innerHTML = page.html;
+  chapterContainer.scrollTop = 0;
+  // Last resort for very small screens: a single block taller than the page scrolls inside it
+  chapterContainer.classList.toggle('page-scroll', chapterContainer.scrollHeight > chapterContainer.clientHeight + 1);
 
   tabButtons.forEach((btn, idx) => {
-    btn.classList.toggle('active', idx === index);
-    btn.setAttribute('aria-current', idx === index ? 'page' : 'false');
+    btn.classList.toggle('active', idx === page.chapter);
+    btn.setAttribute('aria-current', idx === page.chapter ? 'page' : 'false');
   });
+  // On phones the tabs are one swipeable row: keep the active tab in view
+  const tabRow = tabButtons[0].parentElement;
+  if (tabRow.scrollWidth > tabRow.clientWidth) {
+    const active = tabButtons[page.chapter];
+    const offset = active.getBoundingClientRect().left - tabRow.getBoundingClientRect().left;
+    tabRow.scrollTo({ left: tabRow.scrollLeft + offset - (tabRow.clientWidth - active.offsetWidth) / 2, behavior: 'smooth' });
+  }
 
-  pageIndicator.textContent = `PAGE 0${index + 1} / 0${chapters.length}`;
+  const pad = n => String(n).padStart(2, '0');
+  pageIndicator.textContent = `PAGE ${pad(index + 1)} / ${pad(pages.length)}`;
   prevBtn.disabled = index === 0;
-  nextBtn.disabled = index === chapters.length - 1;
+  nextBtn.disabled = index === pages.length - 1;
 
-  const hash = '#' + CHAPTER_SLUGS[index];
+  const hash = '#' + pageSlug(page);
   if (location.hash !== hash) history.replaceState(null, '', hash);
 
-  // Keep the top of the new page in view on small screens
-  const shell = document.getElementById('notebook-shell');
-  if (shell.getBoundingClientRect().top < 0) shell.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (page.chapter === 4) bindContactMemoForm();
+}
 
-  if (index === 4) bindContactMemoForm();
+function goToChapter(chapter) {
+  const idx = pages.findIndex(p => p.chapter === chapter);
+  if (idx === -1 || idx === currentPage) return;
+  goToPage(idx, idx > currentPage ? 'next' : 'prev');
 }
 
 function flipForward() {
-  const nextIdx = (currentChapter + 1) % chapters.length;
-  renderChapter(nextIdx, nextIdx === 0 ? 'prev' : 'next');
+  const nextIdx = (currentPage + 1) % pages.length;
+  goToPage(nextIdx, nextIdx === 0 ? 'prev' : 'next');
+}
+
+function flipBackward() {
+  if (currentPage > 0) goToPage(currentPage - 1, 'prev');
 }
 
 tabButtons.forEach(btn => {
-  btn.addEventListener('click', () => {
-    const target = Number(btn.dataset.chapter);
-    if (target === currentChapter) return;
-    renderChapter(target, target > currentChapter ? 'next' : 'prev');
-  });
+  btn.addEventListener('click', () => goToChapter(Number(btn.dataset.chapter)));
 });
-
-prevBtn.addEventListener('click', () => {
-  if (currentChapter > 0) renderChapter(currentChapter - 1, 'prev');
-});
-
+prevBtn.addEventListener('click', flipBackward);
 nextBtn.addEventListener('click', () => {
-  if (currentChapter < chapters.length - 1) renderChapter(currentChapter + 1, 'next');
+  if (currentPage < pages.length - 1) goToPage(currentPage + 1, 'next');
 });
-
 document.getElementById('page-curl').addEventListener('click', flipForward);
 
 function anyModalOpen() {
@@ -771,40 +996,69 @@ window.addEventListener('keydown', (e) => {
     flipForward();
   } else if (e.key === 'ArrowLeft') {
     e.preventDefault();
-    if (currentChapter > 0) renderChapter(currentChapter - 1, 'prev');
+    flipBackward();
   }
 });
 
-window.addEventListener('hashchange', () => {
-  const idx = chapterFromHash();
-  if (idx !== currentChapter) renderChapter(idx, idx > currentChapter ? 'next' : 'prev');
-});
-
-function chapterFromHash() {
-  const slug = location.hash.replace('#', '').toLowerCase();
-  const idx = CHAPTER_SLUGS.indexOf(slug);
-  if (idx !== -1) return idx;
-  return LEGACY_SLUGS[slug] ?? 0;
+// URLs: #projects is the first Projects page, #projects-2 the second, and so on
+function pageSlug(page) {
+  return CHAPTER_SLUGS[page.chapter] + (page.sub > 0 ? `-${page.sub + 1}` : '');
 }
 
+function pageFromHash() {
+  const m = location.hash.replace('#', '').toLowerCase().match(/^([a-z]+)(?:-(\d+))?$/);
+  if (!m) return 0;
+  let chapter = CHAPTER_SLUGS.indexOf(m[1]);
+  if (chapter === -1) chapter = LEGACY_SLUGS[m[1]] ?? 0;
+  const sub = m[2] ? Number(m[2]) - 1 : 0;
+  const first = pages.findIndex(p => p.chapter === chapter);
+  if (first === -1) return 0;
+  return first + Math.min(sub, pages[first].count - 1);
+}
+
+window.addEventListener('hashchange', () => {
+  const idx = pageFromHash();
+  if (idx !== currentPage) goToPage(idx, idx > currentPage ? 'next' : 'prev');
+});
+
+// Re-flow pages when the notebook changes size, staying on the same part of the same chapter
+let resizePending = false;
+let resizeTimer = null;
+
+function repaginate(goToChapterStart = false) {
+  const cur = pages[currentPage];
+  paginateAll();
+  let idx = pages.findIndex(p => p.chapter === cur.chapter);
+  if (!goToChapterStart) idx += Math.min(cur.sub, pages[idx].count - 1);
+  applyPage(idx);
+}
+
+function handleResize(force = false) {
+  if (!pages.length || (!force && sizeKey() === lastSize)) return;
+  if (isTurning) {
+    resizePending = true;
+    return;
+  }
+  repaginate();
+}
+
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(handleResize, 200);
+});
+
 // -------------------------------------------------------------------------
-// 5. PROJECT FILTER, SKILL HIGHLIGHTER, CONTACT FORM
+// 6. PROJECT FILTER, SKILL HIGHLIGHTER, CONTACT FORM
 // -------------------------------------------------------------------------
 function filterProjects(category) {
-  document.querySelectorAll('.project-card').forEach(card => {
-    const match = category === 'all' ||
-      (category === 'featured' ? card.dataset.featured === 'yes' : card.dataset.projectCat === category);
-    card.classList.toggle('is-dimmed', !match);
-  });
-  document.querySelectorAll('.project-filter-btn').forEach(btn => {
-    const active = btn.dataset.filter === category;
-    btn.style.boxShadow = active ? '0 0 0 2px #1E2530' : '';
-    btn.style.fontWeight = active ? '700' : '';
-  });
+  if (isTurning || category === projectFilter) return;
+  projectFilter = category;
+  // Filtering changes how many polaroids there are, so the chapter is re-flowed
+  repaginate(true);
 }
 
 function filterSkills(category) {
-  document.querySelectorAll('.skill-box').forEach(box => {
+  document.querySelectorAll('#chapter-container .skill-box').forEach(box => {
     const match = category === 'all' || box.dataset.skillCat === category;
     box.style.opacity = match ? '1' : '0.4';
     box.style.scale = match ? (category === 'all' ? '1' : '1.03') : '0.97';
@@ -877,7 +1131,7 @@ async function copyEmailAddress() {
 }
 
 // -------------------------------------------------------------------------
-// 6. PROJECT REPORT MODAL & RESUME MODAL
+// 7. PROJECT REPORT MODAL & RESUME MODAL
 // -------------------------------------------------------------------------
 function showModal(id) {
   const modal = document.getElementById(id);
@@ -971,6 +1225,10 @@ function closeResumeModal() {
 }
 
 // -------------------------------------------------------------------------
-// 7. INIT
+// 8. INIT
 // -------------------------------------------------------------------------
-renderChapter(chapterFromHash(), 'none');
+(async () => {
+  await warmUpStyles();
+  paginateAll();
+  applyPage(pageFromHash());
+})();

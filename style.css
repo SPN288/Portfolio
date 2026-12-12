@@ -4,6 +4,7 @@
    ========================================================================= */
 
 :root {
+  --shell-h: calc(100vh - 58px);
   --paper-bg: #FDFBF7;
   --paper-edge: #EAE2D0;
   --rule-blue: rgba(130, 177, 218, 0.34);
@@ -41,11 +42,19 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 18px 12px;
+  padding: 16px 12px;
+}
+
+@supports (height: 100svh) {
+  :root {
+    /* svh ignores the mobile URL bar showing/hiding, so pages do not re-flow while scrolling */
+    --shell-h: calc(100svh - 58px);
+  }
 }
 
 .site-copyright {
-  margin: 22px 0 4px;
+  margin: 10px 0 0;
+  line-height: 16px;
   font-size: 12px;
   color: rgba(255, 248, 235, 0.85);
   text-shadow: 0 1px 2px rgba(40, 22, 8, 0.45);
@@ -68,8 +77,12 @@ body {
 /* Notebook Outer Cover */
 .notebook-shell {
   position: relative;
-  width: 100%;
-  max-width: 1120px;
+  /* As wide as the screen allows, leaving room for the spiral and the chapter tabs */
+  width: min(1760px, calc(100vw - 140px));
+  /* Fixed height: content that does not fit flows onto the next page */
+  height: max(540px, var(--shell-h));
+  display: flex;
+  flex-direction: column;
   background: #233142;
   border-radius: 10px 18px 18px 10px;
   padding: 12px 16px 16px 14px;
@@ -77,7 +90,6 @@ body {
     0 28px 55px -12px rgba(25, 14, 5, 0.58),
     0 10px 20px -6px rgba(25, 14, 5, 0.4),
     inset 0 1px 1px rgba(255, 255, 255, 0.15);
-  perspective: 2200px;
   z-index: 10;
 }
 
@@ -93,8 +105,11 @@ body {
     8px 8px 0 #CFC4AC,
     11px 11px 0 #EAE2D0,
     12px 12px 14px rgba(0, 0, 0, 0.25);
-  min-height: 690px;
+  flex: 1;
+  min-height: 0;
   display: flex;
+  perspective: 3400px;
+  perspective-origin: 20% 50%;
   flex-direction: column;
 }
 
@@ -108,12 +123,37 @@ body {
     linear-gradient(to bottom, transparent 31px, var(--rule-blue) 32px);
   background-size: 16px 16px, 100% 32px;
   border-radius: 4px 12px 12px 4px;
-  padding: 28px 34px 56px 76px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 26px 34px 16px 76px;
   overflow: hidden;
   transform-origin: left center;
   transform-style: preserve-3d;
   backface-visibility: hidden;
   will-change: transform, box-shadow;
+}
+
+/* Content area of a page: takes the space between the top and the footer.
+   The negative margin + padding keeps tilted or hovered cards from being clipped. */
+.chapter-container {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  margin: -8px;
+  padding: 8px;
+}
+.chapter-container.page-scroll {
+  overflow-y: auto;
+}
+
+/* Invisible copy of the page used to measure what fits */
+.ruled-page.measure-page {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: -1;
 }
 
 /* Vertical red margin line */
@@ -248,63 +288,174 @@ body {
   z-index: 32;
 }
 
-/* 3D page-flip overlay sheet */
+/* keep the trailing space of "CH 01: " (it's a flex item) */
+.tab-ch {
+  white-space: pre;
+}
+
+/* Short desktop windows: tighten the tab stack so all five stay inside the notebook */
+@media (min-width: 861px) and (max-height: 860px) {
+  .chapter-tabs {
+    top: 36px;
+    gap: 6px;
+  }
+  .chapter-tab {
+    padding: 10px 6px;
+    font-size: 10.5px;
+  }
+}
+
+@media (min-width: 861px) and (max-height: 780px) {
+  .tab-ch {
+    display: none;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   3D PAGE TURN
+   The turning leaf carries a snapshot of a real page (front face) and a
+   blank ruled back face. Only transform/opacity animate, so it stays on
+   the GPU and runs smoothly.
+   ------------------------------------------------------------------------- */
+:root {
+  --turn-ms: 1100ms;
+  --turn-ease: cubic-bezier(0.6, 0.04, 0.3, 1);
+}
+
+.flip-base,
 .flip-leaf {
   position: absolute;
   inset: 0;
-  background-color: var(--paper-bg);
-  background-image:
-    linear-gradient(to right, rgba(0,0,0,0.08) 0%, transparent 10%, transparent 85%, rgba(0,0,0,0.06) 100%),
-    linear-gradient(to bottom, transparent 31px, var(--rule-blue) 32px);
-  background-size: 100% 100%, 100% 32px;
-  border-radius: 4px 12px 12px 4px;
-  transform-origin: left center;
+  display: none;
   pointer-events: none;
-  z-index: 40;
+  border-radius: 4px 12px 12px 4px;
+}
+
+/* Static snapshot of the outgoing page while a previous page lands on it */
+.flip-base {
+  z-index: 33;
+}
+
+/* Sits just under the spiral rings, so the page looks threaded through them */
+.flip-leaf {
+  z-index: 34;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.flip-base.is-active,
+.flip-leaf.is-active {
+  display: block;
+}
+
+.flip-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 4px 12px 12px 4px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flip-base > .ruled-page,
+.flip-face > .ruled-page {
+  height: 100%;
+}
+
+.flip-face--front {
+  box-shadow: 6px 2px 22px rgba(30, 20, 10, 0.22);
+}
+
+/* Back of the sheet: blank ruled paper with the margin line mirrored */
+.flip-face--back {
+  transform: rotateY(180deg);
+  background-color: #F9F6EF;
+  background-image:
+    radial-gradient(rgba(160, 145, 120, 0.09) 1px, transparent 0),
+    linear-gradient(to bottom, transparent 31px, var(--rule-blue) 32px);
+  background-size: 16px 16px, 100% 32px;
+  box-shadow: -6px 2px 22px rgba(30, 20, 10, 0.22);
+}
+.flip-face--back::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 60px;
+  width: 2px;
+  background: var(--margin-red);
+}
+
+/* Light falloff across the sheet as it bends away from the light */
+.flip-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
   opacity: 0;
-  box-shadow: 12px 0 30px rgba(0, 0, 0, 0.25);
+  background: linear-gradient(to left, rgba(40, 25, 10, 0.28) 0%, rgba(40, 25, 10, 0.08) 45%, transparent 75%);
+}
+.flip-face--back .flip-shade {
+  background: linear-gradient(to right, rgba(40, 25, 10, 0.28) 0%, rgba(40, 25, 10, 0.08) 45%, transparent 75%);
 }
 
 .flip-leaf.turning-next {
-  animation: pageFlipNext 0.62s cubic-bezier(0.45, 0.05, 0.25, 1) forwards;
+  animation: leafTurnNext var(--turn-ms) var(--turn-ease) forwards;
 }
-
 .flip-leaf.turning-prev {
-  animation: pageFlipPrev 0.62s cubic-bezier(0.45, 0.05, 0.25, 1) forwards;
+  animation: leafTurnPrev var(--turn-ms) var(--turn-ease) forwards;
+}
+.flip-leaf.turning-next .flip-shade,
+.flip-leaf.turning-prev .flip-shade {
+  animation: leafShade var(--turn-ms) ease-in-out forwards;
 }
 
-@keyframes pageFlipNext {
-  0% {
-    opacity: 0.98;
-    transform: rotateY(0deg) skewY(0deg);
-    box-shadow: 4px 4px 15px rgba(0,0,0,0.18);
-  }
-  45% {
-    opacity: 1;
-    transform: rotateY(-88deg) skewY(-3deg);
-    box-shadow: 28px 10px 45px rgba(0,0,0,0.38);
-  }
-  100% {
-    opacity: 0;
-    transform: rotateY(-172deg) skewY(0deg);
-    box-shadow: 0 0 0 rgba(0,0,0,0);
-  }
+/* Fades live on the faces, not the leaf: opacity on a preserve-3d element
+   flattens it and breaks the front/back faces */
+.flip-leaf.turning-next .flip-face {
+  animation: faceFadeOut var(--turn-ms) linear forwards;
+}
+.flip-leaf.turning-prev .flip-face {
+  animation: faceFadeIn var(--turn-ms) linear forwards;
 }
 
-@keyframes pageFlipPrev {
-  0% {
-    opacity: 0.95;
-    transform: rotateY(-165deg) skewY(0deg);
-  }
-  50% {
-    opacity: 1;
-    transform: rotateY(-78deg) skewY(3deg);
-    box-shadow: 24px 10px 40px rgba(0,0,0,0.35);
-  }
-  100% {
-    opacity: 0;
-    transform: rotateY(0deg) skewY(0deg);
-  }
+@keyframes leafTurnNext {
+  from { transform: rotateY(0deg); }
+  to   { transform: rotateY(-180deg); }
+}
+
+@keyframes leafTurnPrev {
+  from { transform: rotateY(-180deg); }
+  to   { transform: rotateY(0deg); }
+}
+
+@keyframes faceFadeOut {
+  0%, 70% { opacity: 1; }
+  100%    { opacity: 0; }
+}
+
+@keyframes faceFadeIn {
+  0%       { opacity: 0; }
+  30%, 100% { opacity: 1; }
+}
+
+@keyframes leafShade {
+  0%   { opacity: 0; }
+  50%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* Snapshots are frozen pictures: no entrance or ink animations inside them */
+.flip-base .ruled-page,
+.flip-base .ruled-page *,
+.flip-leaf .ruled-page,
+.flip-leaf .ruled-page * {
+  animation: none !important;
+  transition: none !important;
+}
+.flip-base .ink-draw,
+.flip-leaf .ink-draw {
+  stroke-dashoffset: 0;
 }
 
 /* Highlighter marker strokes */
@@ -352,6 +503,14 @@ body {
   transform: translateY(-5px) rotate(0deg) scale(1.02) !important;
   box-shadow: 0 18px 32px -8px rgba(30, 37, 48, 0.32);
   z-index: 20;
+}
+
+/* Photo sizes follow the screen height, so short screens still fit a full row per page */
+.project-shot {
+  height: clamp(96px, 16vh, 150px);
+}
+.about-polaroid {
+  max-width: clamp(180px, 31vh, 280px);
 }
 
 /* Project polaroids that don't match the active filter */
@@ -471,14 +630,24 @@ body {
 /* Responsive adjustments for mobile & tablet */
 @media (max-width: 860px) {
   body {
-    padding: 10px 8px 64px 8px;
+    padding: 8px;
+  }
+  :root {
+    --shell-h: calc(100vh - 42px);
+  }
+  @supports (height: 100svh) {
+    :root {
+      --shell-h: calc(100svh - 42px);
+    }
   }
   .notebook-shell {
+    width: 100%;
+    height: max(480px, var(--shell-h));
     padding: 8px;
     border-radius: 12px;
   }
   .ruled-page {
-    padding: 20px 18px 60px 36px;
+    padding: 18px 14px 12px 36px;
   }
   .ruled-page::before {
     left: 24px;
@@ -513,9 +682,44 @@ body {
   }
 }
 
-/* The RESUME card overlaps the chapter header on small screens: push content below it */
+/* Phones: every pixel of page height counts, so slim down the chrome around the content */
 @media (max-width: 640px) {
+  /* The RESUME card sits above the chapter header: push content just below it */
   .ruled-page {
-    padding-top: 64px;
+    padding-top: 46px;
+  }
+  .resume-clip {
+    top: 8px;
+    right: 12px;
+    padding: 4px 10px;
+  }
+  .resume-clip svg {
+    width: 16px;
+    height: 22px;
+    margin-top: -12px;
+  }
+  /* One swipeable row of tabs instead of two wrapped rows */
+  .chapter-tabs {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: -4px -8px 6px;
+    padding: 4px 8px 2px;
+  }
+  .chapter-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .chapter-tab {
+    flex: 0 0 auto;
+    padding: 6px 10px;
+    font-size: 10.5px;
+  }
+  .tab-ch {
+    display: none;
+  }
+  .page-footer {
+    margin-top: 6px;
+    padding-top: 6px;
   }
 }
