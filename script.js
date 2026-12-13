@@ -22,20 +22,42 @@ const WEB3FORMS_KEY = '285dfeb6-fba5-4cec-9b8c-d5631480d61f';
 const PROJECTS = [
   // ---- Featured (from resume) ----
   {
-    id: 'graphsoc',
+    id: 'argus',
     featured: true,
-    title: 'Graph SOC with Talos',
+    title: 'Argus SOC',
     category: 'backend',
-    kind: 'Graph-Based Security Operations Center',
-    img: null, // no screenshot yet: a hand-drawn graph illustration is shown instead
+    kind: 'Graph-Based Security Operations Center · Team Hackathon Build',
+    img: null,
+    art: 'graph', // no screenshot yet: a hand-drawn graph illustration is shown instead
     points: [
-      'Built a graph-based SOC prototype integrating Talos REST APIs with FalkorDB to correlate security incidents across hosts, users, attacker IPs and MITRE ATT&CK techniques.',
-      'Developed a three-agent workflow for triage, investigation and response, using graph queries and algorithms to correlate alerts, assess attack blast radius and identify paths to critical assets.',
-      'Implemented persistent case memory, analyst feedback and versioned playbooks so previous verdicts can inform future investigations.',
+      'Built with a team of three for Graph Hacks 2026 (WeMakeDevs × FalkorDB): three security agents (Triage, Investigator, Responder) that correlate attacks by walking a FalkorDB graph of hosts, users, attacker IPs and MITRE ATT&CK techniques.',
+      'My part: the FastAPI backend API and the React + TypeScript analyst console, where analysts review cases, see why each decision was made, and approve, reject or mark cases benign.',
+      'The graph finds attack blast radius and shortest paths to crown-jewel hosts, and ranks which host to isolate; analyst verdicts are stored as memory and versioned playbooks, so the next similar alert is handled differently.',
+      'Runs as a Docker Compose stack (FalkorDB, Talos detection engine, ingestor, agents, API, UI, nginx) with per-tenant graphs and an MCP server of read-only graph tools.',
     ],
-    tags: ['FalkorDB', 'Cypher', 'MCP', 'Docker Compose', 'Talos REST API', 'MITRE ATT&CK'],
+    tags: ['FastAPI', 'React', 'TypeScript', 'FalkorDB', 'Cypher', 'MCP', 'Docker Compose', 'MITRE ATT&CK'],
     live: null,
-    github: null,
+    github: 'https://github.com/anandharshit712/Argus-SOC',
+    links: [{ href: 'https://drive.google.com/file/d/1CeCtUZe2VuNMwFjtfLAYOUFt1TaVpkJG/view?usp=sharing', label: 'WATCH DEMO VIDEO ▶' }],
+  },
+  {
+    id: 'varta',
+    featured: true,
+    title: 'Varta',
+    category: 'fullstack',
+    kind: 'Real-Time Chat App · React Native + Node.js',
+    img: null,
+    art: 'chat', // no screenshot yet: a hand-drawn chat illustration is shown instead
+    points: [
+      'Built a mobile chat app in React Native and TypeScript with sign-up and login, conversations, contacts, a profile screen and theming.',
+      'Real-time messaging over Socket.IO with online presence and last-seen status; messages can be text, images (pick, crop and full-screen view) or recorded voice notes.',
+      'Wrote the Node.js / Express backend with MongoDB (Mongoose): JWT authentication with bcrypt, rate limiting, request validation, and idempotent message sends using client-generated IDs so retries never duplicate a message.',
+      'Backend deployed on Render; the app connects to it through a single API configuration.',
+    ],
+    tags: ['React Native', 'TypeScript', 'Socket.IO', 'Node.js', 'Express.js', 'MongoDB', 'JWT'],
+    live: null,
+    github: 'https://github.com/SPN288/varta',
+    links: [{ href: 'https://github.com/SPN288/Varta_Backend', label: 'BACKEND SOURCE ↗' }],
   },
   {
     id: 'devtrace',
@@ -49,9 +71,9 @@ const PROJECTS = [
       'Implemented API search, HTTP method filtering, request grouping, interactive inspection and JWT analysis with expiration checks and sensitive-data masking.',
       'Added Postman Collection v2.1 export, cURL generation, API documentation generation and Postman environment variables.',
     ],
-    tags: ['React', 'TypeScript', 'Chrome DevTools API', 'Vite'],
+    tags: ['React', 'TypeScript', 'Chrome DevTools API', 'Manifest V3', 'Vite'],
     live: null,
-    github: 'https://github.com/SPN288/ArashAid_app',
+    github: 'https://github.com/SPN288/Devtrace',
   },
   {
     id: 'codetolive',
@@ -67,7 +89,7 @@ const PROJECTS = [
     ],
     tags: ['Node.js', 'Express.js', 'React', 'MongoDB', 'Redis', 'Docker', 'Monaco Editor', 'Piston API'],
     live: null,
-    github: 'https://github.com/SPN288/codetolive',
+    github: null, // github.com/SPN288/codetolive isn't public yet (404): add the link back once it is
   },
   // ---- Earlier builds ----
   {
@@ -302,7 +324,7 @@ const checkSvg = (color) => `
     <path d="M6 12.5L10 16.5L21 4" stroke="${color}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="ink-draw"/>
   </svg>`;
 
-// Hand-drawn security graph, used where a project has no screenshot (Graph SOC)
+// Hand-drawn security graph, used for Argus SOC (no screenshot yet)
 const graphArt = () => `
   <svg viewBox="0 0 320 180" class="w-full h-full block" role="img" aria-label="Illustration of a security incident graph">
     <rect width="320" height="180" fill="#0F172A"/>
@@ -323,8 +345,49 @@ const graphArt = () => `
     <text x="10" y="14" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#94A3B8">MATCH (ip)-[*..3]-&gt;(asset)</text>
   </svg>`;
 
+// Hand-drawn phone with a chat thread, used for Varta (no screenshot yet)
+const chatArt = () => `
+  <svg viewBox="0 0 320 180" class="w-full h-full block" role="img" aria-label="Illustration of a chat conversation on a phone">
+    <rect width="320" height="180" fill="#E8F1F5"/>
+    <g stroke="#B6CCD8" stroke-width="1" stroke-dasharray="3 4">
+      <line x1="0" y1="45" x2="320" y2="45"/><line x1="0" y1="90" x2="320" y2="90"/><line x1="0" y1="135" x2="320" y2="135"/>
+    </g>
+    <rect x="105" y="8" width="110" height="168" rx="14" fill="#1E2530"/>
+    <rect x="111" y="20" width="98" height="146" rx="6" fill="#FFFDF7"/>
+    <rect x="111" y="20" width="98" height="18" rx="6" fill="#2A9D8F"/>
+    <circle cx="122" cy="29" r="5" fill="#E9C46A"/>
+    <text x="131" y="32" font-family="Architects Daughter, cursive" font-size="9" fill="#FFFFFF">Varta</text>
+    <circle cx="200" cy="29" r="2.5" fill="#86EFAC"/>
+    <g font-family="Plus Jakarta Sans, sans-serif" font-size="7">
+      <rect x="116" y="44" width="62" height="16" rx="6" fill="#E2E8F0"/><text x="121" y="55" fill="#1E2530">hey! free now?</text>
+      <rect x="146" y="65" width="58" height="16" rx="6" fill="#2A9D8F"/><text x="151" y="76" fill="#FFFFFF">yes, calling 📞</text>
+      <rect x="116" y="86" width="70" height="20" rx="6" fill="#E2E8F0"/>
+      <path d="M122 96 l4 -3 v6 z" fill="#457B9D"/>
+      <path d="M131 96 h3 m2 -4 v8 m3 -6 v4 m3 -7 v10 m3 -7 v4 m3 -6 v8 m3 -5 v2 m3 -4 v6 m3 -3 v0" stroke="#457B9D" stroke-width="1.4" stroke-linecap="round"/>
+      <text x="166" y="99" fill="#64748B" font-size="6">0:12</text>
+      <rect x="150" y="111" width="54" height="30" rx="6" fill="#2A9D8F"/>
+      <rect x="153" y="114" width="48" height="24" rx="4" fill="#F4A261"/>
+      <path d="M155 136 l10 -10 l7 6 l6 -5 l11 9 z" fill="#E76F51"/><circle cx="193" cy="120" r="3" fill="#FFF0B3"/>
+    </g>
+    <g class="chat-typing">
+      <rect x="116" y="146" width="30" height="13" rx="6" fill="#E2E8F0"/>
+      <circle cx="124" cy="152.5" r="1.8" fill="#64748B"><animate attributeName="opacity" values="0.3;1;0.3" dur="1.2s" repeatCount="indefinite"/></circle>
+      <circle cx="131" cy="152.5" r="1.8" fill="#64748B"><animate attributeName="opacity" values="0.3;1;0.3" dur="1.2s" begin="0.2s" repeatCount="indefinite"/></circle>
+      <circle cx="138" cy="152.5" r="1.8" fill="#64748B"><animate attributeName="opacity" values="0.3;1;0.3" dur="1.2s" begin="0.4s" repeatCount="indefinite"/></circle>
+    </g>
+    <g font-family="JetBrains Mono, monospace" font-size="8.5" fill="#457B9D">
+      <text x="14" y="30">socket.on('message')</text>
+      <text x="14" y="160">⚡ real-time</text>
+      <text x="236" y="70">🎙 voice</text>
+      <text x="236" y="120">🖼 images</text>
+    </g>
+  </svg>`;
+
+// Drawn illustration for a project without a screenshot
+const projectArt = p => (p.art === 'chat' ? chatArt() : graphArt());
+
 function projectVisual(p) {
-  if (!p.img) return graphArt();
+  if (!p.img) return projectArt(p);
   return `<img src="${p.img}" alt="${p.title} screenshot" loading="lazy" class="w-full h-full object-cover object-top"/>`;
 }
 
@@ -472,7 +535,7 @@ const CHAPTERS = [
                 <strong>React.js, Angular, Node.js, Express.js, PostgreSQL and MongoDB</strong>, focused on REST APIs, database integration and debugging applications across the stack.
               </p>
               <p class="text-[13px] sm:text-sm text-inkMuted leading-normal sm:leading-relaxed">
-                Outside work I build hands-on projects with <strong class="text-ink">Redis, Docker, graph databases and agent-based workflows</strong>, like a graph-based Security Operations Center on FalkorDB and a Chrome DevTools extension for API debugging. I graduated in Computer Science & System Engineering from KIIT University in 2025.
+                Outside work I build hands-on projects with <strong class="text-ink">Redis, Docker, graph databases and agent-based workflows</strong>, like Argus SOC (a graph-based Security Operations Center on FalkorDB), Varta (a real-time chat app) and DevTrace (a Chrome DevTools extension for API debugging). I graduated in Computer Science & System Engineering from KIIT University in 2025.
               </p>
               <div class="flex flex-wrap gap-2 pt-1">
                 <button onclick="goToChapter(1)" class="px-3.5 py-1.5 rounded-lg bg-[#233142] hover:bg-[#2A9D8F] text-white font-sketch text-xs font-bold tracking-wider shadow transition-colors cursor-pointer">SEE MY PROJECTS →</button>
@@ -528,7 +591,7 @@ const CHAPTERS = [
         <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center pt-2">
           <div class="md:col-span-7 bg-[#FFF8DC] border border-amber-300 rounded-lg p-3.5">
             <span class="font-hand text-xl font-bold text-ink">
-              ✎ Field note: from graph-based security tooling and DevTools extensions to full-stack coding platforms. Click any polaroid for the full report and links.
+              ✎ Field note: from graph-based security tooling and real-time chat to DevTools extensions and coding platforms. Click any polaroid for the full report and links.
             </span>
           </div>
           <div class="md:col-span-5">
@@ -1166,7 +1229,7 @@ function openLabModal(id) {
     img.className = 'w-full h-full object-contain';
     visual.appendChild(img);
   } else {
-    visual.innerHTML = graphArt();
+    visual.innerHTML = projectArt(p);
   }
 
   const points = document.getElementById('lab-modal-points');
@@ -1199,7 +1262,8 @@ function openLabModal(id) {
   };
   if (p.live) addLink(p.live, 'VISIT LIVE SITE ↗', 'bg-[#2A9D8F] hover:bg-[#21867A] text-white');
   if (p.github) addLink(p.github, 'VIEW SOURCE ON GITHUB ↗', 'bg-[#233142] hover:bg-[#457B9D] text-white');
-  if (!p.live && !p.github) {
+  (p.links || []).forEach(l => addLink(l.href, l.label, 'bg-white border border-stone-400 hover:border-ink text-ink'));
+  if (!p.live && !p.github && !(p.links || []).length) {
     const note = document.createElement('span');
     note.className = 'font-hand text-lg font-bold text-inkMuted';
     note.textContent = 'Want to know more? Ask me about this one in Chapter 05 ✉';
