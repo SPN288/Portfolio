@@ -1289,7 +1289,79 @@ function closeResumeModal() {
 }
 
 // -------------------------------------------------------------------------
-// 8. INIT
+// 8. PENCIL TRAIL: a faint graphite line follows the pencil cursor over the
+//    paper and fades away. Mouse only, and off when reduced motion is asked for.
+// -------------------------------------------------------------------------
+(() => {
+  const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const FADE_MS = 650;      // how long a stroke stays visible
+  const MAX_POINTS = 160;
+
+  const canvas = document.createElement('canvas');
+  canvas.className = 'pencil-trail';
+  canvas.setAttribute('aria-hidden', 'true');
+  document.body.append(canvas);
+  const ctx = canvas.getContext('2d');
+
+  let points = [];          // { x, y, t, lift }: lift = pencil was off the paper before this point
+  let frame = 0;
+  let onPaper = false;
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(innerWidth * dpr);
+    canvas.height = Math.round(innerHeight * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  function draw() {
+    const now = performance.now();
+    points = points.filter(p => now - p.t < FADE_MS);
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    ctx.lineCap = 'round';
+    for (let i = 1; i < points.length; i++) {
+      const a = points[i - 1];
+      const b = points[i];
+      if (b.lift) continue;
+      const life = 1 - (now - b.t) / FADE_MS;
+      ctx.strokeStyle = `rgba(30, 37, 48, ${(0.3 * life).toFixed(3)})`;
+      ctx.lineWidth = 0.7 + life;
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+    }
+    frame = points.length ? requestAnimationFrame(draw) : 0;
+  }
+
+  document.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse' || !finePointer.matches || reducedMotion.matches) return;
+    // Only on the paper itself: not on the desk, inside a form field, or behind an open window
+    const paper = e.target.closest?.('.ruled-page') && !e.target.closest('input, textarea, select');
+    if (!paper) {
+      onPaper = false;
+      return;
+    }
+    const now = performance.now();
+    const coalesced = e.getCoalescedEvents?.() || [];
+    const events = coalesced.length ? coalesced : [e];
+    events.forEach((ev, i) => {
+      points.push({ x: ev.clientX, y: ev.clientY, t: now, lift: !onPaper && i === 0 });
+    });
+    onPaper = true;
+    if (points.length > MAX_POINTS) points = points.slice(-MAX_POINTS);
+    if (!frame) frame = requestAnimationFrame(draw);
+  }, { passive: true });
+
+  // Mouse left the window
+  document.addEventListener('mouseout', e => { if (!e.relatedTarget) onPaper = false; });
+})();
+
+// -------------------------------------------------------------------------
+// 9. INIT
 // -------------------------------------------------------------------------
 (async () => {
   await warmUpStyles();
