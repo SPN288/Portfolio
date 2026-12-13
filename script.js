@@ -984,13 +984,31 @@ function finishTurn() {
   }
 }
 
+// A page normally fits, because pagination moved what didn't fit to the next page.
+// On short screens a single block can be taller than a whole page on its own: shrink
+// that page slightly (down to 85%) so it fits, and only scroll inside it if it still doesn't.
+const MIN_PAGE_ZOOM = 0.85;
+
+function fitPageContent() {
+  const flow = chapterContainer.firstElementChild;
+  if (flow) {
+    flow.style.zoom = '';
+    const style = getComputedStyle(chapterContainer);
+    const available = chapterContainer.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+    const needed = flow.offsetHeight;
+    if (needed > available + 1) {
+      flow.style.zoom = Math.max(MIN_PAGE_ZOOM, Math.floor((available / needed) * 100) / 100);
+    }
+  }
+  chapterContainer.classList.toggle('page-scroll', chapterContainer.scrollHeight > chapterContainer.clientHeight + 1);
+}
+
 function applyPage(index) {
   currentPage = index;
   const page = pages[index];
   chapterContainer.innerHTML = page.html;
   chapterContainer.scrollTop = 0;
-  // Last resort for very small screens: a single block taller than the page scrolls inside it
-  chapterContainer.classList.toggle('page-scroll', chapterContainer.scrollHeight > chapterContainer.clientHeight + 1);
+  fitPageContent();
 
   tabButtons.forEach((btn, idx) => {
     btn.classList.toggle('active', idx === page.chapter);
@@ -1062,6 +1080,45 @@ window.addEventListener('keydown', (e) => {
     flipBackward();
   }
 });
+
+// Touch screens: swipe left for the next page, right for the previous one.
+// A swipe must be mostly sideways and quick, so scrolling and tapping still work.
+(() => {
+  const SWIPE_MIN_PX = 50;
+  const SWIPE_MAX_MS = 700;
+  let start = null;
+
+  paperStack.addEventListener('touchstart', (e) => {
+    const t = e.touches[0];
+    // One finger only, and not while typing in the contact form
+    start = e.touches.length === 1 && !e.target.closest('input, textarea, select')
+      ? { x: t.clientX, y: t.clientY, time: Date.now() }
+      : null;
+  }, { passive: true });
+
+  paperStack.addEventListener('touchend', (e) => {
+    if (!start) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    const quick = Date.now() - start.time < SWIPE_MAX_MS;
+    start = null;
+    if (!quick || Math.abs(dx) < SWIPE_MIN_PX || Math.abs(dx) < Math.abs(dy) * 1.5 || anyModalOpen()) return;
+    if (dx < 0) {
+      if (currentPage < pages.length - 1) goToPage(currentPage + 1, 'next');
+    } else {
+      flipBackward();
+    }
+  }, { passive: true });
+
+  paperStack.addEventListener('touchcancel', () => { start = null; }, { passive: true });
+
+  // On touch screens the footer tip talks about swiping instead of keys
+  if (matchMedia('(pointer: coarse)').matches) {
+    const tip = document.getElementById('flip-tip');
+    if (tip) tip.textContent = 'Tip: Swipe left or right to turn pages';
+  }
+})();
 
 // URLs: #projects is the first Projects page, #projects-2 the second, and so on
 function pageSlug(page) {
